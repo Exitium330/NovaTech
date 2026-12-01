@@ -1,0 +1,95 @@
+from decimal import Decimal
+
+from django.conf import settings
+from django.db import models
+
+
+class Pedido(models.Model):
+    """Pedido o solicitud de servicio registrada por un cliente."""
+
+    ESTADO_PENDIENTE = 'pendiente'
+    ESTADO_EN_PROCESO = 'en_proceso'
+    ESTADO_ENTREGADO = 'entregado'
+    ESTADO_CANCELADO = 'cancelado'
+    ESTADO_CHOICES = [
+        (ESTADO_PENDIENTE, 'Pendiente'),
+        (ESTADO_EN_PROCESO, 'En proceso'),
+        (ESTADO_ENTREGADO, 'Entregado'),
+        (ESTADO_CANCELADO, 'Cancelado'),
+    ]
+
+    cliente = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='pedidos',
+        verbose_name='cliente',
+    )
+    fecha_pedido = models.DateTimeField('fecha del pedido', auto_now_add=True)
+    estado = models.CharField(
+        'estado',
+        max_length=20,
+        choices=ESTADO_CHOICES,
+        default=ESTADO_PENDIENTE,
+    )
+    direccion_entrega = models.CharField('dirección de entrega', max_length=150)
+    observaciones = models.TextField('observaciones', blank=True, default='')
+    total = models.DecimalField(
+        'total',
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal('0.00'),
+    )
+
+    class Meta:
+        verbose_name = 'Pedido'
+        verbose_name_plural = 'Pedidos'
+        ordering = ['-fecha_pedido']
+
+    def __str__(self):
+        return f'Pedido #{self.pk} - {self.cliente.username} ({self.get_estado_display()})'
+
+
+class DetallePedido(models.Model):
+    """Línea de detalle de un pedido (producto físico o servicio técnico)."""
+
+    TIPO_PRODUCTO = 'producto'
+    TIPO_SERVICIO = 'servicio'
+    TIPO_ITEM_CHOICES = [
+        (TIPO_PRODUCTO, 'Producto'),
+        (TIPO_SERVICIO, 'Servicio'),
+    ]
+
+    pedido = models.ForeignKey(
+        Pedido,
+        related_name='detalles',
+        on_delete=models.CASCADE,
+        verbose_name='pedido',
+    )
+    tipo_item = models.CharField('tipo de ítem', max_length=15, choices=TIPO_ITEM_CHOICES)
+    producto = models.ForeignKey(
+        'catalogo.Producto',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='detalles_pedido',
+        verbose_name='producto',
+    )
+    servicio = models.ForeignKey(
+        'catalogo.Servicio',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='detalles_pedido',
+        verbose_name='servicio',
+    )
+    nombre_item_snapshot = models.CharField('nombre del ítem', max_length=120)
+    cantidad = models.PositiveIntegerField('cantidad', default=1)
+    precio_unitario = models.DecimalField('precio unitario', max_digits=12, decimal_places=2)
+    subtotal = models.DecimalField('subtotal', max_digits=12, decimal_places=2)
+
+    class Meta:
+        verbose_name = 'Detalle de Pedido'
+        verbose_name_plural = 'Detalles de Pedido'
+
+    def __str__(self):
+        return f'{self.nombre_item_snapshot} x{self.cantidad} (${self.subtotal})'

@@ -1,0 +1,100 @@
+{% extends 'base_publica.html' %}
+
+{% block title %}Quiénes Somos — NovaTech{% endblock %}
+
+{% block content %}
+<section class="bg-[#090D16] text-white py-16 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-35 pointer-events-none" style="background: radial-gradient(circle at 85% 20%, rgba(37,99,235,0.45), transparent 45%);"></div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-semibold uppercase tracking-wide mb-4">
+            Sobre NovaTech
+        </span>
+        <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight mb-3">Quiénes Somos</h1>
+        <p class="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+            Integramos venta de hardware de alto desempeño y soporte técnico especializado en Medellín para personas y empresas.
+        </p>
+    </div>
+</section>
+
+<section class="py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-7 sm:p-8 shadow-sm">
+                <div class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-blue-50 text-blue-600 mb-4">
+                    <i data-lucide="building-2" class="w-5 h-5"></i>
+                </div>
+                <h2 class="font-display text-2xl font-bold text-slate-900 mb-3">Nuestra Historia</h2>
+                <p class="text-slate-600 text-sm leading-relaxed mb-3">
+                    <strong class="text-slate-900">NovaTech</strong> nació en Medellín con el propósito de ofrecer soluciones tecnológicas confiables en un solo lugar: equipos cuidadosamente seleccionados, asesoría honesta según cada necesidad y un laboratorio técnico con estándares profesionales.
+                </p>
+                <p class="text-slate-600 text-sm leading-relaxed">
+                    Hoy acompañamos a estudiantes, profesionales independientes y pymes en la actualización de sus estaciones de trabajo, infraestructura de red y continuidad operativa.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <i data-lucide="target" class="w-4 h-4"></i>
+                        </span>
+                        <h3 class="font-display text-lg font-bold text-slate-900">Misión</h3>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Brindar hardware de alto rendimiento y servicios técnicos certificados con atención ágil, transparente y personalizada que potencie la productividad de nuestros clientes.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="w-9 h-9 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </span>
+                        <h3 class="font-display text-lg font-bold text-slate-900">Visión</h3>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Consolidarnos como el aliado tecnológico líder en el Valle de Aburrá por la calidad de nuestro catálogo, la excelencia de nuestro laboratorio y la trazabilidad digital de cada atención.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 text-center mb-8">Valores y Diferenciadores Técnicos</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="nt-card-hover bg-white rounded-2xl border border-slate-200 p-6 text-center">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+                        <i data-lucide="badge-check" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="font-display font-bold text-slate-900 mb-1.5">Transparencia</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed">Diagnósticos claros, precios sin sorpresas y seguimiento de principio a fin.</p>
+                </div>
+
+                <div class="nt-card-hover bg-white rounded-2xl border border-slate-200 p-6 text-center">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center mb-4">
+                        <i data-lucide="cpu" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="font-display font-bold text-slate-900 mb-1.5">Especialización</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed">Técnicos capacitados en hardware moderno, NVMe, refrigeración y redes Wi-Fi 6.</p>
+                </div>
+
+                <div class="nt-card-hover bg-white rounded-2xl border border-slate-200 p-6 text-center">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+                        <i data-lucide="lock" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="font-display font-bold text-slate-900 mb-1.5">Cuidado de tus Datos</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed">Protocolos seguros de respaldo y clonación durante cada intervención.</p>
+                </div>
+
+                <div class="nt-card-hover bg-white rounded-2xl border border-slate-200 p-6 text-center">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
+                        <i data-lucide="award" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="font-display font-bold text-slate-900 mb-1.5">Garantía Directa</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed">Respaldo real en tienda sobre equipos nuevos y trabajos realizados.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

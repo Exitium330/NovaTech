@@ -1,0 +1,109 @@
+{% extends 'base_publica.html' %}
+{% load formato_moneda %}
+
+{% block title %}Productos — NovaTech{% endblock %}
+
+{% block content %}
+<section class="bg-white border-b border-slate-200 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div>
+                <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Catálogo de Productos</h1>
+                <p class="text-sm text-slate-500 mt-1">Inventario sincronizado en tiempo real con disponibilidad garantizada.</p>
+            </div>
+
+            <form method="get" action="{% url 'core:productos' %}" class="flex items-center gap-2 w-full lg:w-auto">
+                {% if categoria_activa %}
+                    <input type="hidden" name="categoria" value="{{ categoria_activa }}">
+                {% endif %}
+                <div class="relative flex-1 lg:w-72">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                    </span>
+                    <input type="search" name="q" value="{{ busqueda }}" placeholder="Buscar laptops, SSD, periféricos..." class="nt-input w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:bg-white">
+                </div>
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors">
+                    Buscar
+                </button>
+                {% if busqueda or categoria_activa %}
+                    <a href="{% url 'core:productos' %}" class="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-sm font-medium">Limpiar</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- Filtros por categoría tipo píldora -->
+        <div class="flex items-center gap-2 flex-wrap mt-6">
+            <a href="{% url 'core:productos' %}{% if busqueda %}?q={{ busqueda|urlencode }}{% endif %}"
+               class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {% if not categoria_activa %}bg-blue-600 text-white shadow-sm shadow-blue-600/20{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+                Todas las categorías
+            </a>
+            {% for cat in categorias %}
+                <a href="{% url 'core:productos' %}?categoria={{ cat.id }}{% if busqueda %}&q={{ busqueda|urlencode }}{% endif %}"
+                   class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {% if categoria_activa == cat.id %}bg-blue-600 text-white shadow-sm shadow-blue-600/20{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+                    {{ cat.nombre }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {% for producto in productos %}
+                <article class="nt-card-hover bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="aspect-[16/10] bg-slate-100 overflow-hidden relative">
+                        {% if producto.imagen %}
+                            <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="w-full h-full object-cover">
+                        {% else %}
+                            <div class="w-full h-full flex items-center justify-center text-slate-300">
+                                <i data-lucide="laptop" class="w-12 h-12"></i>
+                            </div>
+                        {% endif %}
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/90 backdrop-blur-sm text-slate-800 border border-slate-200/80">
+                            {{ producto.categoria.nombre }}
+                        </span>
+                    </div>
+
+                    <div class="p-5 flex-1 flex flex-col">
+                        <h2 class="font-display font-bold text-slate-900 text-base leading-snug mb-2">{{ producto.nombre }}</h2>
+                        <p class="text-xs text-slate-500 leading-relaxed flex-1 mb-4">{{ producto.descripcion }}</p>
+
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="font-mono-kpi text-lg font-bold text-blue-600">{{ producto.precio|cop }}</span>
+                            {% if producto.stock > 0 %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    Disponible: {{ producto.stock }}
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                                    Sin stock
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <button type="button"
+                                class="btn-agregar-carrito w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-sm shadow-blue-600/15 transition-all"
+                                data-tipo="producto"
+                                data-id="{{ producto.id }}"
+                                data-nombre="{{ producto.nombre }}"
+                                data-precio="{{ producto.precio }}"
+                                data-stock="{{ producto.stock }}"
+                                {% if producto.stock == 0 %}disabled{% endif %}>
+                            <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                            Agregar al carrito
+                        </button>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-12 text-center">
+                    <i data-lucide="search-x" class="w-12 h-12 mx-auto text-slate-300 mb-3"></i>
+                    <h3 class="font-display text-lg font-bold text-slate-900">No encontramos productos con ese criterio</h3>
+                    <p class="text-sm text-slate-500 mt-1 mb-5">Intenta con otro término de búsqueda o revisa todas las categorías.</p>
+                    <a href="{% url 'core:productos' %}" class="inline-flex items-center px-4 py-2 rounded-xl border border-blue-600 text-blue-600 hover:bg-blue-50 text-sm font-semibold">Ver todos los productos</a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

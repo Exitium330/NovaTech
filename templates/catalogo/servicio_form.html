@@ -1,0 +1,86 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}{{ accion }} Servicio — NovaTech{% endblock %}
+{% block header_title %}{{ accion }} Servicio Técnico{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <form method="post" enctype="multipart/form-data" novalidate class="space-y-5">
+            {% csrf_token %}
+
+            {% if solo_disponibilidad %}
+                <div class="p-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-sm flex items-center gap-2.5">
+                    <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+                    <span>Como <strong>Empleado</strong>, puedes activar o pausar la disponibilidad de <strong>{{ servicio.nombre }}</strong> en el catálogo.</span>
+                </div>
+            {% endif %}
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {% if not solo_disponibilidad %}
+                    <div class="sm:col-span-2">
+                        <label for="nombre" class="block text-xs font-semibold text-slate-700 mb-1.5">Nombre del servicio <span class="text-rose-500">*</span></label>
+                        <input type="text" class="nt-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm {% if errores.nombre %}is-invalid{% endif %}" id="nombre" name="nombre" value="{{ datos.nombre|default:'' }}" maxlength="120" required>
+                        {% if errores.nombre %}<p class="text-xs text-rose-600 mt-1">{{ errores.nombre }}</p>{% endif %}
+                    </div>
+
+                    <div>
+                        <label for="duracion_estimada" class="block text-xs font-semibold text-slate-700 mb-1.5">Duración estimada <span class="text-rose-500">*</span></label>
+                        <input type="text" class="nt-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm {% if errores.duracion_estimada %}is-invalid{% endif %}" id="duracion_estimada" name="duracion_estimada" value="{{ datos.duracion_estimada|default:'' }}" maxlength="50" placeholder="Ej. 2 horas" required>
+                        {% if errores.duracion_estimada %}<p class="text-xs text-rose-600 mt-1">{{ errores.duracion_estimada }}</p>{% endif %}
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <label for="descripcion" class="block text-xs font-semibold text-slate-700 mb-1.5">Descripción <span class="text-rose-500">*</span></label>
+                        <textarea class="nt-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm {% if errores.descripcion %}is-invalid{% endif %}" id="descripcion" name="descripcion" rows="3" required>{{ datos.descripcion|default:'' }}</textarea>
+                        {% if errores.descripcion %}<p class="text-xs text-rose-600 mt-1">{{ errores.descripcion }}</p>{% endif %}
+                    </div>
+
+                    <div>
+                        <label for="tarifa" class="block text-xs font-semibold text-slate-700 mb-1.5">Tarifa (COP) <span class="text-rose-500">*</span></label>
+                        <input type="number" step="0.01" min="0" class="nt-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono-kpi {% if errores.tarifa %}is-invalid{% endif %}" id="tarifa" name="tarifa" value="{{ datos.tarifa|default:'' }}" required>
+                        {% if errores.tarifa %}<p class="text-xs text-rose-600 mt-1">{{ errores.tarifa }}</p>{% endif %}
+                    </div>
+
+                    <div>
+                        <label for="imagen" class="block text-xs font-semibold text-slate-700 mb-1.5">Imagen (JPG, PNG, WEBP, máx. 5 MB)</label>
+                        <input type="file" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-1.5 {% if errores.imagen %}is-invalid{% endif %}" id="imagen" name="imagen" accept=".jpg,.jpeg,.png,.webp" data-imagen-input>
+                        {% if errores.imagen %}<p class="text-xs text-rose-600 mt-1">{{ errores.imagen }}</p>{% endif %}
+                        <p class="text-xs text-rose-600 mt-1 hidden" id="error-imagen-cliente"></p>
+                    </div>
+
+                    <div>
+                        <span class="block text-xs font-semibold text-slate-700 mb-1.5">Vista previa</span>
+                        <div class="h-32 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden">
+                            <img id="imagen-preview"
+                                 src="{% if servicio and servicio.imagen %}{{ servicio.imagen.url }}{% endif %}"
+                                 alt="Vista previa"
+                                 class="w-full h-full object-cover {% if not servicio or not servicio.imagen %}hidden{% endif %}">
+                            <span id="imagen-preview-placeholder" class="text-xs text-slate-400 {% if servicio and servicio.imagen %}hidden{% endif %}">
+                                Sin imagen
+                            </span>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <label class="flex items-center gap-3 cursor-pointer select-none pt-1">
+                <input class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" type="checkbox" id="is_active" name="is_active" {% if datos.is_active %}checked{% endif %}>
+                <span class="text-sm font-medium text-slate-700">Servicio visible en el sitio público</span>
+            </label>
+
+            <div class="flex justify-end gap-2 pt-4 border-t border-slate-100">
+                <a href="{% url 'catalogo:servicios_lista' %}" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold">Cancelar</a>
+                <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20">
+                    <i data-lucide="check" class="w-4 h-4"></i> Guardar Servicio
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/catalogo_preview.js' %}"></script>
+{% endblock %}

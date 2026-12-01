@@ -1,0 +1,147 @@
+:root {
+    --nt-obsidian: #090D16;
+    --nt-sidebar: #0B0F19;
+    --nt-electric: #2563EB;
+    --nt-electric-dark: #1D4ED8;
+    --nt-cyan: #06B6D4;
+    --nt-bg: #F8FAFC;
+    --nt-dash-bg: #F1F5F9;
+    --nt-surface: #FFFFFF;
+    --nt-border: #E2E8F0;
+    --nt-emerald: #10B981;
+    --nt-rose: #EF4444;
+    --nt-amber: #F59E0B;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: #0F172A;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6, .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.font-mono-kpi {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Micro-elevación en tarjetas */
+.nt-card-hover {
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.24s ease;
+}
+
+.nt-card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 35px -12px rgba(15, 23, 42, 0.12), 0 8px 16px -8px rgba(37, 99, 235, 0.08);
+    border-color: #CBD5E1;
+}
+
+/* Estados modernos de validación en tiempo real */
+.nt-input {
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.nt-input:focus {
+    outline: none;
+    border-color: var(--nt-electric);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+}
+
+.nt-input.is-valid {
+    border-color: var(--nt-emerald) !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16) !important;
+}
+
+.nt-input.is-invalid {
+    border-color: var(--nt-rose) !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16) !important;
+}
+
+/* Login animado en 2 vistas estilo Google */
+.login-viewport {
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+}
+
+.login-slider-track {
+    display: flex;
+    width: 200%;
+    transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.login-slider-track.paso-2 {
+    transform: translateX(-50%);
+}
+
+.login-slide {
+    width: 50%;
+    flex-shrink: 0;
+}
+
+/* Animación shake para errores */
+@keyframes novatech-shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+}
+
+.anim-shake {
+    animation: novatech-shake 0.42s ease-in-out;
+}
+
+/* Checklist y barra de fortaleza de contraseña */
+.pwd-rule {
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.pwd-rule.is-unmet {
+    color: #94A3B8;
+}
+
+.pwd-rule.is-unmet .rule-icon {
+    color: var(--nt-rose);
+    font-weight: 700;
+}
+
+.pwd-rule.is-met {
+    color: #047857;
+    font-weight: 600;
+}
+
+.pwd-rule.is-met .rule-icon {
+    color: var(--nt-emerald);
+    font-weight: 700;
+}
+
+.pwd-progress-fill {
+    transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+}
+
+/* Toasts animados */
+@keyframes nt-toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.novatech-toast-enter {
+    animation: nt-toast-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

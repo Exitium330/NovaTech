@@ -1,0 +1,128 @@
+{% extends 'base_publica.html' %}
+{% load static %}
+
+{% block title %}Iniciar Sesión — NovaTech{% endblock %}
+
+{% block content %}
+<section class="min-h-[calc(100vh-12rem)] flex items-center justify-center py-12 px-4 sm:px-6 bg-gradient-to-br from-slate-50 via-blue-50/40 to-cyan-50/40">
+    <div class="w-full max-w-md">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xl shadow-slate-900/5 p-7 sm:p-9" id="login-card">
+            <div class="text-center mb-7">
+                <div class="inline-flex items-center gap-2.5 mb-3">
+                    <svg width="38" height="38" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="40" height="40" rx="10" fill="#2563EB"/>
+                        <path d="M11 28V12L21 24V12" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M25 14H31M28 14V28" stroke="#06B6D4" stroke-width="3.2" stroke-linecap="round"/>
+                    </svg>
+                    <span class="font-display text-2xl font-extrabold tracking-tight text-slate-900">
+                        Nova<span class="text-cyan-500">Tech</span>
+                    </span>
+                </div>
+                <h1 class="font-display text-xl font-bold text-slate-900">Iniciar sesión</h1>
+                <p class="text-xs text-slate-500 mt-1">Accede con tu cuenta corporativa o de cliente</p>
+            </div>
+
+            {% if error_login %}
+                <div class="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium" role="alert">
+                    {{ error_login }}
+                </div>
+            {% endif %}
+
+            <form id="form-login-dos-pasos" method="post" action="{% url 'usuarios:login' %}" novalidate>
+                {% csrf_token %}
+                <input type="hidden" id="next-url" name="next" value="{{ next_url|default:'' }}">
+
+                <div class="login-viewport">
+                    <div class="login-slider-track" id="login-slider-track">
+                        <!-- Vista 1: Identificación -->
+                        <div class="login-slide px-0.5" id="login-vista-1">
+                            <div class="mb-5">
+                                <label for="identificador" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Correo electrónico o nombre de usuario
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                        <i data-lucide="user" class="w-4 h-4"></i>
+                                    </span>
+                                    <input type="text"
+                                           class="nt-input w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm"
+                                           id="identificador"
+                                           name="identificador"
+                                           value="{{ identificador|default:'' }}"
+                                           maxlength="40"
+                                           placeholder="usuario@novatech.com"
+                                           autocomplete="username">
+                                </div>
+                                <p class="text-xs text-rose-600 mt-1.5 hidden" id="error-identificador"></p>
+                            </div>
+
+                            <button type="button"
+                                    id="btn-siguiente"
+                                    class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm shadow-blue-600/20 transition-all">
+                                Siguiente
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+
+                            <p class="text-center text-xs text-slate-500 mt-5">
+                                ¿No tienes cuenta?
+                                <a href="{% url 'usuarios:registro' %}" class="font-semibold text-blue-600 hover:text-blue-700">Crear cuenta</a>
+                            </p>
+                        </div>
+
+                        <!-- Vista 2: Contraseña -->
+                        <div class="login-slide px-0.5" id="login-vista-2">
+                            <div class="text-center mb-5">
+                                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-xs mb-2 max-w-full">
+                                    <i data-lucide="user-circle-2" class="w-4 h-4 text-blue-600 shrink-0"></i>
+                                    <span id="chip-nombre" class="font-semibold text-slate-900 truncate"></span>
+                                    <span id="chip-identificador" class="text-slate-500 truncate"></span>
+                                </div>
+                                <div>
+                                    <button type="button" id="btn-cambiar-cuenta" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
+                                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                                        Cambiar cuenta
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="password" class="block text-xs font-semibold text-slate-700 mb-1.5">Contraseña</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                        <i data-lucide="lock" class="w-4 h-4"></i>
+                                    </span>
+                                    <input type="password"
+                                           class="nt-input w-full pl-10 pr-11 py-3 rounded-xl border border-slate-200 text-sm"
+                                           id="password"
+                                           name="password"
+                                           maxlength="64"
+                                           placeholder="Ingresa tu contraseña"
+                                           autocomplete="current-password">
+                                    <button type="button" id="btn-toggle-login-pwd" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700" aria-label="Mostrar u ocultar contraseña">
+                                        <i data-lucide="eye" class="icon-eye w-4 h-4"></i>
+                                        <i data-lucide="eye-off" class="icon-eye-off w-4 h-4 hidden"></i>
+                                    </button>
+                                </div>
+                                <p class="text-xs text-rose-600 mt-1.5 hidden" id="error-password"></p>
+                            </div>
+
+                            <div id="error-login-general" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium" role="alert"></div>
+
+                            <button type="submit"
+                                    id="btn-ingresar"
+                                    class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm shadow-blue-600/20 transition-all">
+                                <i data-lucide="log-in" class="w-4 h-4"></i>
+                                Ingresar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/login_dos_pasos.js' %}"></script>
+{% endblock %}

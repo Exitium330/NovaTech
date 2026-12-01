@@ -1,0 +1,214 @@
+{% extends 'base_dashboard.html' %}
+{% load formato_moneda %}
+
+{% block title %}Dashboard Administrador — NovaTech{% endblock %}
+{% block header_title %}Dashboard Administrador{% endblock %}
+
+{% block content %}
+<!-- 4 Tarjetas KPI -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
+    <div class="nt-card-hover bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Ingresos Totales</span>
+            <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="dollar-sign" class="w-5 h-5"></i>
+            </span>
+        </div>
+        <div class="font-mono-kpi text-2xl font-bold text-emerald-600">{{ ingresos_totales|cop }}</div>
+        <p class="text-xs text-slate-400 mt-1">Pedidos no cancelados</p>
+    </div>
+
+    <div class="nt-card-hover bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pedidos Registrados</span>
+            <span class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                <i data-lucide="receipt" class="w-5 h-5"></i>
+            </span>
+        </div>
+        <div class="font-mono-kpi text-2xl font-bold text-slate-900">{{ total_pedidos }}</div>
+        <a href="{% url 'ventas:gestion_ventas' %}" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 mt-1">
+            Gestionar ventas <i data-lucide="arrow-right" class="w-3 h-3"></i>
+        </a>
+    </div>
+
+    <div class="nt-card-hover bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Catálogo Activo</span>
+            <span class="w-10 h-10 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center">
+                <i data-lucide="package" class="w-5 h-5"></i>
+            </span>
+        </div>
+        <div class="font-mono-kpi text-2xl font-bold text-slate-900">{{ catalogo_activo }}</div>
+        <p class="text-xs text-slate-400 mt-1">{{ productos_activos }} productos • {{ servicios_activos }} servicios</p>
+    </div>
+
+    <div class="nt-card-hover bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Clientes Activos</span>
+            <span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i data-lucide="users" class="w-5 h-5"></i>
+            </span>
+        </div>
+        <div class="font-mono-kpi text-2xl font-bold text-slate-900">{{ total_clientes }}</div>
+        <a href="{% url 'usuarios:gestion_lista' %}?rol=cliente" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 mt-1">
+            Ver clientes <i data-lucide="arrow-right" class="w-3 h-3"></i>
+        </a>
+    </div>
+</div>
+
+<!-- Gráficos Chart.js -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h2 class="font-display text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
+            <i data-lucide="pie-chart" class="w-4 h-4 text-blue-600"></i> Pedidos por Estado
+        </h2>
+        <div class="relative h-64">
+            <canvas id="chartEstados"></canvas>
+        </div>
+    </div>
+
+    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h2 class="font-display text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
+            <i data-lucide="bar-chart-3" class="w-4 h-4 text-blue-600"></i> Top Productos y Servicios Más Vendidos
+        </h2>
+        <div class="relative h-64">
+            <canvas id="chartTopItems"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Últimos Pedidos y Mensajes -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="font-display text-base font-bold text-slate-900">Últimos Pedidos</h2>
+            <a href="{% url 'ventas:gestion_ventas' %}" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:border-blue-600 text-slate-700 hover:text-blue-600 text-xs font-semibold transition-colors">Ver todos</a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <th class="py-2.5 px-3">#</th>
+                        <th class="py-2.5 px-3">Cliente</th>
+                        <th class="py-2.5 px-3">Estado</th>
+                        <th class="py-2.5 px-3 text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for ped in ultimos_pedidos %}
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-3 px-3 font-mono-kpi font-bold text-slate-800">#{{ ped.id }}</td>
+                            <td class="py-3 px-3 font-medium text-slate-700">{{ ped.cliente.get_full_name|default:ped.cliente.username }}</td>
+                            <td class="py-3 px-3">
+                                {% if ped.estado == 'entregado' %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Entregado</span>
+                                {% elif ped.estado == 'en_proceso' %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200">En proceso</span>
+                                {% elif ped.estado == 'cancelado' %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">Cancelado</span>
+                                {% else %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">Pendiente</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-3 text-right font-mono-kpi font-semibold text-blue-600">{{ ped.total|cop }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="py-6 text-center text-xs text-slate-500">Sin pedidos registrados.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="font-display text-base font-bold text-slate-900">Mensajes de Contacto</h2>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">{{ mensajes_no_leidos }} nuevos</span>
+        </div>
+        <div class="divide-y divide-slate-100">
+            {% for msg in mensajes_recientes %}
+                <div class="py-3 first:pt-0 last:pb-0">
+                    <div class="flex justify-between items-start gap-2">
+                        <strong class="text-xs font-semibold text-slate-900">{{ msg.asunto }}</strong>
+                        <span class="text-[11px] font-mono-kpi text-slate-400 shrink-0">{{ msg.created_at|date:"d/m/Y" }}</span>
+                    </div>
+                    <div class="text-xs text-slate-500 mt-0.5">{{ msg.nombre }} ({{ msg.correo }})</div>
+                    <p class="text-xs text-slate-600 mt-1 line-clamp-2">{{ msg.mensaje|truncatechars:85 }}</p>
+                </div>
+            {% empty %}
+                <p class="text-xs text-slate-500 py-4">No hay mensajes de contacto recientes.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{{ chart_estados|json_script:"datos-chart-estados" }}
+{{ chart_top_items|json_script:"datos-chart-top" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const estadosRaw = document.getElementById('datos-chart-estados');
+    const topRaw = document.getElementById('datos-chart-top');
+
+    if (estadosRaw && typeof Chart !== 'undefined') {
+        const datosEstados = JSON.parse(estadosRaw.textContent);
+        const ctxEstados = document.getElementById('chartEstados');
+        if (ctxEstados) {
+            new Chart(ctxEstados, {
+                type: 'doughnut',
+                data: {
+                    labels: datosEstados.labels,
+                    datasets: [{
+                        data: datosEstados.values,
+                        backgroundColor: ['#F59E0B', '#06B6D4', '#10B981', '#EF4444'],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF',
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16 } },
+                    },
+                },
+            });
+        }
+    }
+
+    if (topRaw && typeof Chart !== 'undefined') {
+        const datosTop = JSON.parse(topRaw.textContent);
+        const ctxTop = document.getElementById('chartTopItems');
+        if (ctxTop) {
+            new Chart(ctxTop, {
+                type: 'bar',
+                data: {
+                    labels: datosTop.labels,
+                    datasets: [{
+                        label: 'Unidades vendidas',
+                        data: datosTop.values,
+                        backgroundColor: '#2563EB',
+                        borderRadius: 8,
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#F1F5F9' } },
+                    },
+                    plugins: {
+                        legend: { display: false },
+                    },
+                },
+            });
+        }
+    }
+});
+</script>
+{% endblock %}

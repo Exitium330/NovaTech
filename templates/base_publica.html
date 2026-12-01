@@ -1,0 +1,301 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}NovaTech — Tecnología y Soporte Especializado{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#090D16',
+                        electric: '#2563EB',
+                        cyanbrand: '#06B6D4',
+                    },
+                },
+            },
+        };
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="{% static 'css/animaciones.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-slate-50 text-slate-900 flex flex-col min-h-screen antialiased">
+    <!-- Navbar Glassmorphism Sticky -->
+    <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logotipo SVG Oficial NovaTech -->
+                <a href="{% url 'core:inicio' %}" class="flex items-center gap-2.5 group">
+                    <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="transition-transform duration-200 group-hover:scale-105">
+                        <rect width="40" height="40" rx="10" fill="#2563EB"/>
+                        <path d="M11 28V12L21 24V12" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M25 14H31M28 14V28" stroke="#06B6D4" stroke-width="3.2" stroke-linecap="round"/>
+                    </svg>
+                    <span class="font-display text-xl font-extrabold tracking-tight text-slate-900">
+                        Nova<span class="text-cyan-500">Tech</span>
+                    </span>
+                </a>
+
+                <!-- Enlaces Desktop -->
+                <nav class="hidden lg:flex items-center gap-1">
+                    <a href="{% url 'core:inicio' %}" class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if request.path == '/' %}bg-blue-50 text-blue-600 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/80{% endif %}">Inicio</a>
+                    <a href="{% url 'core:nosotros' %}" class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/nosotros/' in request.path %}bg-blue-50 text-blue-600 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/80{% endif %}">Quiénes somos</a>
+                    <a href="{% url 'core:productos' %}" class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/productos/' in request.path %}bg-blue-50 text-blue-600 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/80{% endif %}">Productos</a>
+                    <a href="{% url 'core:servicios' %}" class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/servicios/' in request.path %}bg-blue-50 text-blue-600 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/80{% endif %}">Servicios</a>
+                    <a href="{% url 'core:contacto' %}" class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/contacto/' in request.path %}bg-blue-50 text-blue-600 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/80{% endif %}">Contáctenos</a>
+                </nav>
+
+                <!-- Acciones Desktop -->
+                <div class="flex items-center gap-2.5">
+                    <button type="button"
+                            id="btn-abrir-carrito"
+                            class="relative inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:text-blue-600 text-sm font-medium shadow-sm transition-all"
+                            title="Ver carrito">
+                        <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Carrito</span>
+                        <span id="carrito-contador" class="font-mono-kpi inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold text-white bg-blue-600 rounded-full">0</span>
+                    </button>
+
+                    <div class="hidden lg:flex items-center gap-2">
+                        {% if request.user.is_authenticated %}
+                            {% if request.user.rol == 'admin' %}
+                                <a href="{% url 'ventas:dashboard_admin' %}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all">
+                                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Mi Panel
+                                </a>
+                            {% elif request.user.rol == 'empleado' %}
+                                <a href="{% url 'ventas:dashboard_empleado' %}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all">
+                                    <i data-lucide="clipboard-check" class="w-4 h-4"></i> Mi Panel
+                                </a>
+                            {% else %}
+                                <a href="{% url 'ventas:dashboard_cliente' %}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all">
+                                    <i data-lucide="user-circle" class="w-4 h-4"></i> Mi Panel
+                                </a>
+                            {% endif %}
+                            <form method="post" action="{% url 'usuarios:logout' %}" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-semibold transition-colors">
+                                    <i data-lucide="log-out" class="w-4 h-4"></i> Salir
+                                </button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'usuarios:registro' %}" class="px-4 py-2 rounded-xl border border-slate-200 hover:border-blue-600 text-slate-700 hover:text-blue-600 text-sm font-semibold transition-colors">
+                                Registrarse
+                            </a>
+                            <a href="{% url 'usuarios:login' %}" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all">
+                                Ingresar
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <button type="button" id="btn-mobile-menu" class="lg:hidden inline-flex items-center justify-center p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100" aria-label="Mostrar menú">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Menú Móvil -->
+            <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-100 space-y-1">
+                <a href="{% url 'core:inicio' %}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Inicio</a>
+                <a href="{% url 'core:nosotros' %}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Quiénes somos</a>
+                <a href="{% url 'core:productos' %}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Productos</a>
+                <a href="{% url 'core:servicios' %}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Servicios</a>
+                <a href="{% url 'core:contacto' %}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Contáctenos</a>
+                <div class="pt-2 flex flex-col gap-2">
+                    {% if request.user.is_authenticated %}
+                        {% if request.user.rol == 'admin' %}
+                            <a href="{% url 'ventas:dashboard_admin' %}" class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Mi Panel</a>
+                        {% elif request.user.rol == 'empleado' %}
+                            <a href="{% url 'ventas:dashboard_empleado' %}" class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Mi Panel</a>
+                        {% else %}
+                            <a href="{% url 'ventas:dashboard_cliente' %}" class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Mi Panel</a>
+                        {% endif %}
+                        <form method="post" action="{% url 'usuarios:logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="w-full px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-sm font-semibold">Salir</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'usuarios:registro' %}" class="w-full text-center px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold">Registrarse</a>
+                        <a href="{% url 'usuarios:login' %}" class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Ingresar</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toasts animados Django -->
+    {% if messages %}
+        <div class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0">
+            {% for message in messages %}
+                <div class="novatech-toast novatech-toast-enter flex items-center justify-between gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium {% if 'success' in message.tags %}bg-emerald-600 text-white border-emerald-500{% elif 'danger' in message.tags or 'error' in message.tags %}bg-rose-600 text-white border-rose-500{% elif 'warning' in message.tags %}bg-amber-500 text-slate-950 border-amber-400{% else %}bg-slate-900 text-white border-slate-700{% endif %}" role="alert">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="{% if 'success' in message.tags %}check-circle-2{% elif 'danger' in message.tags or 'error' in message.tags %}alert-circle{% elif 'warning' in message.tags %}alert-triangle{% else %}bell{% endif %}" class="w-4 h-4 shrink-0"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                    <button type="button" data-dismiss-parent class="opacity-80 hover:opacity-100" aria-label="Cerrar">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Contenedor dinámico de Toasts JS (Carrito) -->
+    <div id="toast-container-js" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+    <!-- Alertas en línea Django -->
+    {% if messages %}
+        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-4 space-y-2">
+            {% for message in messages %}
+                <div class="novatech-alert flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-sm font-medium {% if 'success' in message.tags %}bg-emerald-50 text-emerald-800 border-emerald-200{% elif 'danger' in message.tags or 'error' in message.tags %}bg-rose-50 text-rose-800 border-rose-200{% elif 'warning' in message.tags %}bg-amber-50 text-amber-800 border-amber-200{% else %}bg-blue-50 text-blue-800 border-blue-200{% endif %}" role="alert">
+                    <span>{{ message }}</span>
+                    <button type="button" data-dismiss-parent class="opacity-60 hover:opacity-100" aria-label="Cerrar">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Contenido principal -->
+    <main class="flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Slide-over Drawer del Carrito Interactivo -->
+    <div id="carrito-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs transition-opacity"></div>
+    <aside id="offcanvasCarrito"
+           class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-white border-l border-slate-200 shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col"
+           tabindex="-1"
+           aria-labelledby="offcanvasCarritoLabel"
+           data-autenticado="{{ request.user.is_authenticated|yesno:'true,false' }}"
+           data-login-url="{% url 'usuarios:login' %}"
+           data-api-crear-pedido="{% url 'ventas:api_crear_pedido' %}"
+           data-dashboard-url="{% if request.user.is_authenticated %}{% if request.user.rol == 'admin' %}{% url 'ventas:dashboard_admin' %}{% elif request.user.rol == 'empleado' %}{% url 'ventas:dashboard_empleado' %}{% else %}{% url 'ventas:dashboard_cliente' %}{% endif %}{% endif %}">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+            <h5 class="font-display text-lg font-bold text-slate-900 flex items-center gap-2" id="offcanvasCarritoLabel">
+                <i data-lucide="shopping-bag" class="w-5 h-5 text-blue-600"></i>
+                Tu Carrito NovaTech
+            </h5>
+            <button type="button" data-drawer-close class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors" aria-label="Cerrar carrito">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-6 flex flex-col">
+            <div id="carrito-alerta" class="hidden mb-4"></div>
+
+            <div id="carrito-vacio" class="my-auto text-center py-8">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
+                    <i data-lucide="shopping-cart" class="w-8 h-8"></i>
+                </div>
+                <p class="text-slate-600 text-sm mb-4">Tu carrito está vacío. Explora nuestros equipos y servicios especializados.</p>
+                <a href="{% url 'core:productos' %}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-blue-600 text-blue-600 hover:bg-blue-50 text-sm font-semibold transition-colors">
+                    Explorar productos
+                </a>
+            </div>
+
+            <div id="carrito-lista" class="hidden divide-y divide-slate-100 mb-4"></div>
+
+            <div id="carrito-checkout-box" class="hidden mt-auto border-t border-slate-200 pt-4">
+                <div class="flex justify-between text-sm text-slate-500 mb-1">
+                    <span>Subtotal</span>
+                    <span id="carrito-subtotal" class="font-mono-kpi">$0</span>
+                </div>
+                <div class="flex justify-between items-center text-lg font-bold text-slate-900 mb-4">
+                    <span>Total</span>
+                    <span id="carrito-total" class="font-mono-kpi text-blue-600">$0</span>
+                </div>
+
+                <form id="form-carrito-checkout" novalidate class="space-y-3">
+                    {% csrf_token %}
+                    <div>
+                        <label for="carrito-direccion" class="block text-xs font-semibold text-slate-700 mb-1">Dirección de entrega <span class="text-rose-500">*</span></label>
+                        <input type="text"
+                               class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                               id="carrito-direccion"
+                               maxlength="150"
+                               value="{% if request.user.is_authenticated %}{{ request.user.direccion|default:'' }}{% endif %}"
+                               placeholder="Ej. Calle 50 # 45-20, Medellín">
+                    </div>
+                    <div>
+                        <label for="carrito-observaciones" class="block text-xs font-semibold text-slate-700 mb-1">Observaciones (opcional)</label>
+                        <textarea class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                                  id="carrito-observaciones"
+                                  rows="2"
+                                  maxlength="500"
+                                  placeholder="Indicaciones de entrega o horario"></textarea>
+                    </div>
+                    <div class="flex flex-col gap-2 pt-1">
+                        <button type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all" id="btn-confirmar-compra">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            Confirmar Compra
+                        </button>
+                        <button type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold transition-colors" id="btn-vaciar-carrito">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            Vaciar carrito
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Footer Corporativo Negro Obsidiana -->
+    <footer class="bg-[#090D16] text-slate-300 border-t border-slate-800/80 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div>
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="40" height="40" rx="10" fill="#2563EB"/>
+                            <path d="M11 28V12L21 24V12" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M25 14H31M28 14V28" stroke="#06B6D4" stroke-width="3.2" stroke-linecap="round"/>
+                        </svg>
+                        <span class="font-display text-xl font-extrabold tracking-tight text-white">
+                            Nova<span class="text-cyan-400">Tech</span>
+                        </span>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Tecnología de alto rendimiento, hardware seleccionado y soporte técnico certificado en Medellín.
+                    </p>
+                </div>
+
+                <div>
+                    <h6 class="font-display text-sm font-bold text-white uppercase tracking-wider mb-3">Contacto</h6>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li class="flex items-center gap-2.5"><i data-lucide="map-pin" class="w-4 h-4 text-cyan-400"></i>Calle 50 # 45-20, Medellín, Colombia</li>
+                        <li class="flex items-center gap-2.5"><i data-lucide="phone" class="w-4 h-4 text-cyan-400"></i>+57 (604) 444 8800</li>
+                        <li class="flex items-center gap-2.5"><i data-lucide="mail" class="w-4 h-4 text-cyan-400"></i>contacto@novatech.com</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h6 class="font-display text-sm font-bold text-white uppercase tracking-wider mb-3">Comunidad</h6>
+                    <div class="flex items-center gap-3 mb-4">
+                        <a href="#" class="p-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-blue-600 hover:text-white transition-colors" aria-label="Globe"><i data-lucide="globe" class="w-4 h-4"></i></a>
+                        <a href="#" class="p-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-blue-600 hover:text-white transition-colors" aria-label="Share"><i data-lucide="share-2" class="w-4 h-4"></i></a>
+                        <a href="#" class="p-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-blue-600 hover:text-white transition-colors" aria-label="Message"><i data-lucide="message-circle" class="w-4 h-4"></i></a>
+                    </div>
+                    <p class="text-xs text-slate-500">&copy; 2026 NovaTech. Todos los derechos reservados.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/ui_novatech.js' %}"></script>
+    <script src="{% static 'js/carrito.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
