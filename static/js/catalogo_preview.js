@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+function initCatalogoUI() {
     // Vista previa instantánea de imagen subida en formularios de Producto y Servicio
     const inputImagen = document.querySelector('[data-imagen-input]');
     const previewImg = document.getElementById('imagen-preview');
@@ -9,7 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const maxBytes = 5 * 1024 * 1024;
     let objectUrlActual = null;
 
-    if (inputImagen && previewImg) {
+    if (inputImagen && previewImg && inputImagen.dataset.ntBound !== '1') {
+        inputImagen.dataset.ntBound = '1';
         inputImagen.addEventListener('change', () => {
             const archivo = inputImagen.files && inputImagen.files[0];
             if (errorImagen) {
@@ -55,6 +56,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Buscador en vivo para tablas administrativas (Categorías, Productos, Servicios, Usuarios, Ventas)
     document.querySelectorAll('[data-tabla-buscador]').forEach((buscador) => {
+        if (buscador.dataset.ntBound === '1') return;
+        buscador.dataset.ntBound = '1';
+
         const selectorObjetivo = buscador.getAttribute('data-tabla-objetivo');
         const tbody = selectorObjetivo ? document.querySelector(selectorObjetivo) : null;
         if (!tbody) return;
@@ -70,6 +74,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Configuración reutilizable de modales nativos de confirmación de eliminación POST
     document.querySelectorAll('[data-confirmar-eliminar]').forEach((btn) => {
+        if (btn.dataset.ntBound === '1') return;
+        btn.dataset.ntBound = '1';
+
         btn.addEventListener('click', () => {
             const rawTarget = btn.getAttribute('data-modal-open') || '';
             const modalId = rawTarget.replace(/^#/, '');
@@ -84,4 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (spanNombre && nombreItem) spanNombre.textContent = nombreItem;
         });
     });
-});
+}
+
+document.addEventListener('DOMContentLoaded', initCatalogoUI);
+document.addEventListener('nt:page-loaded', initCatalogoUI);

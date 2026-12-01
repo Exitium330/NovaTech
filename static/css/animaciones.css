@@ -13,14 +13,55 @@
     --nt-amber: #F59E0B;
 }
 
+@view-transition {
+    navigation: auto;
+}
+
 html {
     scroll-behavior: smooth;
 }
 
+html.nt-preload body {
+    opacity: 0;
+}
+
 body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--nt-bg);
     color: #0F172A;
     -webkit-font-smoothing: antialiased;
+    transition: opacity 0.14s ease-out;
+}
+
+body[data-private-page="true"] {
+    background-color: var(--nt-dash-bg);
+}
+
+/* Barra de progreso superior para navegación fluida */
+#nt-nav-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2.5px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--nt-electric), var(--nt-cyan));
+    z-index: 9999;
+    transition: width 0.25s ease-out, opacity 0.2s ease-out;
+}
+
+@keyframes nt-content-fade {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.nt-fade-in {
+    animation: nt-content-fade 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 h1, h2, h3, h4, h5, h6, .font-display {

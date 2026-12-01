@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="nt-preload">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,12 +21,16 @@
                 },
             },
         };
+        requestAnimationFrame(() => document.documentElement.classList.remove('nt-preload'));
+        setTimeout(() => document.documentElement.classList.remove('nt-preload'), 160);
     </script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
     <link href="{% static 'css/animaciones.css' %}" rel="stylesheet">
     {% block extra_css %}{% endblock %}
 </head>
-<body data-private-page="true" class="bg-[#F1F5F9] text-slate-900 min-h-screen antialiased">
+<body data-private-page="true" data-layout="dashboard" class="bg-[#F1F5F9] text-slate-900 min-h-screen antialiased">
+    <div id="nt-nav-bar" class="opacity-0 pointer-events-none"></div>
     <!-- Backdrop Sidebar Móvil -->
     <div id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-xs lg:hidden"></div>
 
@@ -34,7 +38,7 @@
         <!-- Sidebar Lateral Fijo (#0B0F19) -->
         <aside id="dashboardSidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-[#0B0F19] text-slate-300 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out border-r border-slate-800/80">
             <div class="px-5 py-4 border-b border-slate-800/80">
-                <a href="{% url 'core:inicio' %}" class="flex items-center gap-2.5">
+                <a href="{% url 'core:inicio' %}" data-no-pjax class="flex items-center gap-2.5">
                     <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect width="40" height="40" rx="10" fill="#2563EB"/>
                         <path d="M11 28V12L21 24V12" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -46,7 +50,7 @@
                 </a>
             </div>
 
-            <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+            <nav id="nt-primary-nav" class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
                 {% if request.user.rol == 'admin' %}
                     <p class="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">Administración</p>
                     <a href="{% url 'ventas:dashboard_admin' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/ventas/dashboard/admin/' in request.path %}bg-blue-600 text-white shadow-lg shadow-blue-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
@@ -83,16 +87,16 @@
                     <a href="{% url 'ventas:dashboard_cliente' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/ventas/dashboard/cliente/' in request.path %}bg-blue-600 text-white shadow-lg shadow-blue-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
                         <i data-lucide="shopping-bag" class="w-4 h-4"></i> Mis Compras
                     </a>
-                    <a href="{% url 'core:productos' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white transition-all">
+                    <a href="{% url 'core:productos' %}" data-no-pjax class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white transition-all">
                         <i data-lucide="laptop" class="w-4 h-4"></i> Explorar Productos
                     </a>
-                    <a href="{% url 'core:servicios' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white transition-all">
+                    <a href="{% url 'core:servicios' %}" data-no-pjax class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white transition-all">
                         <i data-lucide="wrench" class="w-4 h-4"></i> Solicitar Servicios
                     </a>
                 {% endif %}
 
                 <div class="my-3 border-t border-slate-800/80"></div>
-                <a href="{% url 'core:inicio' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white transition-all">
+                <a href="{% url 'core:inicio' %}" data-no-pjax class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white transition-all">
                     <i data-lucide="store" class="w-4 h-4"></i> Ver Sitio Público
                 </a>
             </nav>
@@ -114,7 +118,7 @@
                     <button type="button" id="btn-toggle-sidebar" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100" aria-label="Abrir menú">
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
-                    <h1 class="font-display text-lg sm:text-xl font-bold text-slate-900 truncate">{% block header_title %}Panel NovaTech{% endblock %}</h1>
+                    <h1 id="nt-header-title" class="font-display text-lg sm:text-xl font-bold text-slate-900 truncate">{% block header_title %}Panel NovaTech{% endblock %}</h1>
                 </div>
 
                 <div class="flex items-center gap-3">
@@ -131,7 +135,7 @@
                 </div>
             </header>
 
-            <main class="flex-1 p-4 sm:p-6 lg:p-8">
+            <main id="nt-main-content" class="flex-1 p-4 sm:p-6 lg:p-8">
                 {% if messages %}
                     <div class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0">
                         {% for message in messages %}
@@ -165,6 +169,7 @@
     </div>
 
     <script src="{% static 'js/ui_novatech.js' %}"></script>
+    <script src="{% static 'js/catalogo_preview.js' %}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>
