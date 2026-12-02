@@ -16,6 +16,7 @@ window.addEventListener('pageshow', (event) => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
+    document.documentElement.classList.remove('nt-preload');
     let sliderIntervaloActivo = null;
     let navegacionAbortController = null;
 

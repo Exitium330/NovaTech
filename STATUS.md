@@ -6,7 +6,7 @@
 * **Fase:** **Empaquetado y sincronizado en GitHub (con Anti-FOUC + Navegación fluida PJAX)**
 * **Rama activa:** `main` (`https://github.com/Exitium330/NovaTech.git`)
 * **Fecha límite de entrega SENA:** `2026-12-07`
-* **Última actualización:** `2026-12-01`
+* **Última actualización:** `2026-12-02`
 
 ## 2. Progreso de los 4 Pasos + Mejoras
 * [x] **Paso 1:** `.gitignore`, configuración MySQL (`novatech_db`), 7 modelos ORM, migraciones y comando `seed_novatech`
@@ -14,6 +14,7 @@
 * [x] **Paso 3:** Sitio público (`core`), CRUD de Categorías/Productos/Servicios (`catalogo`), CRUD Usuarios (`usuarios`), seguridad anti-caché post-logout y Toasts
 * [x] **Paso 4:** Carrito JS (`carrito.js`), `POST /ventas/api/crear-pedido/`, 3 Dashboards (`admin` + Chart.js, `empleado`, `cliente`), Gestión de Ventas y `database.sql`
 * [x] **Rediseño Modern Tech Store & SaaS + Navegación Fluida:** Tailwind CSS + Lucide (`jsdelivr defer`) + guardia `nt-preload` anti-FOUC + PJAX Vanilla JS (`ui_novatech.js`) + 10 imágenes reales en `media/`.
+* [x] **Fix pantalla en blanco y Tailwind local:** Tailwind CSS v3.4 servido localmente en `static/js/tailwindcss.js` desde `base_publica.html` y `base_dashboard.html`, con guardia `typeof tailwind !== 'undefined'`, `<noscript>` y respaldo de remoción `nt-preload` en `ui_novatech.js`.
 
 ## 3. Decisiones Clave Cerradas (`PRD.md`)
 * **Navegación Sin Parpadeo:** PJAX nativo en `ui_novatech.js` reemplaza solo `#nt-main-content` y `#nt-primary-nav` dentro del mismo `data-layout`, manteniendo fijos navbar/sidebar y ejecutando inicializadores en `nt:page-loaded`.

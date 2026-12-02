@@ -8,27 +8,30 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="{% static 'js/tailwindcss.js' %}"></script>
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                        display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                    },
-                    colors: {
-                        obsidian: '#090D16',
-                        electric: '#2563EB',
-                        cyanbrand: '#06B6D4',
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'system-ui', 'sans-serif'],
+                            display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                            mono: ['"JetBrains Mono"', 'monospace'],
+                        },
+                        colors: {
+                            obsidian: '#090D16',
+                            electric: '#2563EB',
+                            cyanbrand: '#06B6D4',
+                        },
                     },
                 },
-            },
-        };
+            };
+        }
         requestAnimationFrame(() => document.documentElement.classList.remove('nt-preload'));
         setTimeout(() => document.documentElement.classList.remove('nt-preload'), 160);
     </script>
+    <noscript><style>html.nt-preload body { opacity: 1 !important; }</style></noscript>
     <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
     <link href="{% static 'css/animaciones.css' %}" rel="stylesheet">
     {% block extra_css %}{% endblock %}
