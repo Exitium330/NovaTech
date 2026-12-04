@@ -3,10 +3,10 @@
 > **Regla:** Mantener este archivo conciso (< 100 líneas). Todo agente debe leerlo junto a `AGENTS.md` y `PRD.md` al iniciar, y actualizarlo al finalizar cada paso o tarea.
 
 ## 1. Estado Actual
-* **Fase:** **Empaquetado y sincronizado en GitHub (con Anti-FOUC + Navegación fluida PJAX)**
+* **Fase:** **Proyecto completo, con Tailwind local, `README.md` multiplataforma y sincronizado en GitHub (`main`)**
 * **Rama activa:** `main` (`https://github.com/Exitium330/NovaTech.git`)
 * **Fecha límite de entrega SENA:** `2026-12-07`
-* **Última actualización:** `2026-12-02`
+* **Última actualización:** `2026-12-04`
 
 ## 2. Progreso de los 4 Pasos + Mejoras
 * [x] **Paso 1:** `.gitignore`, configuración MySQL (`novatech_db`), 7 modelos ORM, migraciones y comando `seed_novatech`
@@ -15,10 +15,11 @@
 * [x] **Paso 4:** Carrito JS (`carrito.js`), `POST /ventas/api/crear-pedido/`, 3 Dashboards (`admin` + Chart.js, `empleado`, `cliente`), Gestión de Ventas y `database.sql`
 * [x] **Rediseño Modern Tech Store & SaaS + Navegación Fluida:** Tailwind CSS + Lucide (`jsdelivr defer`) + guardia `nt-preload` anti-FOUC + PJAX Vanilla JS (`ui_novatech.js`) + 10 imágenes reales en `media/`.
 * [x] **Fix pantalla en blanco y Tailwind local:** Tailwind CSS v3.4 servido localmente en `static/js/tailwindcss.js` desde `base_publica.html` y `base_dashboard.html`, con guardia `typeof tailwind !== 'undefined'`, `<noscript>` y respaldo de remoción `nt-preload` en `ui_novatech.js`.
+* [x] **Documentación:** `README.md` con guía de clonación e instalación en Windows y Linux.
 
 ## 3. Decisiones Clave Cerradas (`PRD.md`)
 * **Navegación Sin Parpadeo:** PJAX nativo en `ui_novatech.js` reemplaza solo `#nt-main-content` y `#nt-primary-nav` dentro del mismo `data-layout`, manteniendo fijos navbar/sidebar y ejecutando inicializadores en `nt:page-loaded`.
-* **Integridad y Seguridad:** Cero `django.contrib.admin`, cero Bootstrap, cabeceras `no-store` + `pageshow` anti-`bfcache` post-logout, y transacciones atómicas en pedidos.
+* **Integridad y Seguridad:** Cero `django.contrib.admin`, cero Bootstrap, Tailwind local (`static/js/tailwindcss.js`), cabeceras `no-store` + `pageshow` anti-`bfcache` post-logout, y transacciones atómicas en pedidos.
 
 ## 4. Paquete Multiplataforma Verificado
 * **Dependencias:** `requirements.txt` (`Django==4.2`, `PyMySQL`, `pillow`, `asgiref`, `sqlparse`, `tzdata`).
@@ -32,4 +33,4 @@
 * **`ventas`:** `POST /ventas/api/crear-pedido/`, `/ventas/dashboard/admin/`, `/ventas/dashboard/empleado/`, `/ventas/dashboard/cliente/` (y `/perfil/`), `/ventas/gestion/`.
 
 ## 6. Siguiente Acción Exacta
-* En los otros equipos (Linux Mint / compañeros), ejecutar `git pull origin main` para obtener la navegación fluida sin parpadeo.
+* Clonar desde `https://github.com/Exitium330/NovaTech.git` siguiendo `README.md` (Windows o Linux) o actualizar con `git pull origin main`.
