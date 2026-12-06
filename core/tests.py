@@ -1,11 +1,14 @@
 from decimal import Decimal
 
+from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
 
 from catalogo.models import Categoria, Producto, Servicio
 
 from .models import MensajeContacto
+
+Usuario = get_user_model()
 
 
 class SitioPublicoCoreTests(TestCase):
@@ -75,3 +78,91 @@ class SitioPublicoCoreTests(TestCase):
         self.assertEqual(resp_ok.status_code, 200)
         self.assertEqual(MensajeContacto.objects.count(), 1)
         self.assertContains(resp_ok, 'Mensaje enviado exitosamente')
+
+    def test_cambio_idioma_sesion_y_json(self):
+        # Idioma por defecto: español
+        resp_es = self.client.get(reverse('core:inicio'))
+        self.assertEqual(resp_es.status_code, 200)
+        self.assertContains(resp_es, '<html lang="es"')
+        self.assertContains(resp_es, 'Quiénes somos')
+
+        # Cambiar a inglés vía GET
+        resp_switch = self.client.get(reverse('core:cambiar_idioma') + '?idioma=en')
+        self.assertEqual(resp_switch.status_code, 302)
+        self.assertEqual(self.client.session.get('idioma'), 'en')
+
+        resp_en = self.client.get(reverse('core:inicio'))
+        self.assertEqual(resp_en.status_code, 200)
+        self.assertContains(resp_en, '<html lang="en"')
+        self.assertContains(resp_en, 'About Us')
+        self.assertContains(resp_en, 'Sign In')
+
+        # Idioma inválido no rompe ni cambia el idioma actual vía JSON
+        resp_bad_json = self.client.get(
+            reverse('core:cambiar_idioma') + '?idioma=fr',
+            HTTP_ACCEPT='application/json',
+        )
+        self.assertEqual(resp_bad_json.status_code, 400)
+        self.assertEqual(self.client.session.get('idioma'), 'en')
+
+        # Volver a español vía POST JSON
+        resp_ok_json = self.client.post(
+            reverse('core:cambiar_idioma'),
+            {'idioma': 'es'},
+            HTTP_ACCEPT='application/json',
+        )
+        self.assertEqual(resp_ok_json.status_code, 200)
+        self.assertEqual(resp_ok_json.json(), {'ok': True, 'idioma': 'es'})
+
+    def test_dashboard_boton_unico_salida_y_controles_tema_idioma(self):
+        admin_user = Usuario.objects.create_user(
+            username='admin_paso5',
+            email='admin_paso5@novatech.com',
+            password='Password123@',
+            first_name='Admin',
+            last_name='Paso5',
+            documento='900100200',
+            telefono='3001112233',
+            direccion='Calle 50 # 45-20',
+            rol='admin',
+            is_active=True,
+        )
+        self.client.force_login(admin_user)
+        resp = self.client.get(reverse('ventas:dashboard_admin'))
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode('utf-8')
+        # Único formulario de cierre de sesión (solo en sidebar, eliminado del header)
+        self.assertEqual(html.count('action="/usuarios/logout/"'), 1)
+        self.assertIn('Cerrar sesión', html)
+        self.assertNotIn('> Salir', html)
+        # Controles de modo oscuro y selector de idioma presentes
+        self.assertIn('data-theme-toggle', html)
+        self.assertIn('data-lang-switch="es"', html)
+        self.assertIn('data-lang-switch="en"', html)
+
+    def test_modal_detalle_productos_y_servicios_en_inicio(self):
+        resp = self.client.get(reverse('core:inicio'))
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode('utf-8')
+        # Contenedor modal enriquecido fuera de <main> y visor de zoom
+        self.assertIn('id="modalDetalleCatalogo"', html)
+        self.assertGreater(html.index('id="modalDetalleCatalogo"'), html.index('</main>'))
+        self.assertIn('id="detalle-zoom-stage"', html)
+        self.assertIn('id="detalle-cantidad-box"', html)
+        self.assertIn('id="btn-detalle-accion"', html)
+        # Tarjetas interactivas con atributos completos para producto y servicio
+        self.assertIn('data-detalle-card', html)
+        self.assertIn('data-detalle-trigger', html)
+        self.assertIn(self.producto_activo.nombre, html)
+        self.assertIn(self.producto_activo.descripcion, html)
+        self.assertIn(self.servicio_activo.nombre, html)
+        self.assertIn(self.servicio_activo.duracion_estimada, html)
+        # Carga de módulos JS en base_publica, pasarela NovaPay Sandbox fuera de <main> y data-imagen
+        self.assertIn('id="modalNovaPaySandbox"', html)
+        self.assertGreater(html.index('id="modalNovaPaySandbox"'), html.index('</main>'))
+        self.assertIn('novapay_sandbox.js?v=9.0', html)
+        self.assertIn('carrito.js?v=9.0', html)
+        self.assertIn('catalogo_preview.js?v=8.2', html)
+        self.assertIn('data-imagen=', html)
+        self.assertIn('data-imagen=', self.client.get(reverse('core:productos')).content.decode('utf-8'))
+        self.assertIn('data-imagen=', self.client.get(reverse('core:servicios')).content.decode('utf-8'))

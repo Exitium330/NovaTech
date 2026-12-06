@@ -1,68 +1,68 @@
 {% extends 'base_dashboard.html' %}
 {% load static %}
 
-{% block title %}Categorías — NovaTech{% endblock %}
-{% block header_title %}Gestión de Categorías{% endblock %}
+{% block title %}{{ t.cat_lista_title }}{% endblock %}
+{% block header_title %}{{ t.cat_lista_header }}{% endblock %}
 
 {% block content %}
-<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div class="relative w-full sm:w-80">
             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
                 <i data-lucide="search" class="w-4 h-4"></i>
             </span>
             <input type="search"
-                   class="nt-input w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:bg-white"
-                   placeholder="Buscar categoría..."
+                   class="nt-input w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-800"
+                   placeholder="{{ t.cat_search_ph }}"
                    data-tabla-buscador
                    data-tabla-objetivo="#tbody-categorias">
         </div>
         <a href="{% url 'catalogo:categoria_crear' %}" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all">
-            <i data-lucide="plus" class="w-4 h-4"></i> Nueva Categoría
+            <i data-lucide="plus" class="w-4 h-4"></i> {{ t.cat_nueva }}
         </a>
     </div>
 
     <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
             <thead>
-                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50/70">
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/70">
                     <th class="py-3 px-4 rounded-tl-xl">#</th>
                     <th class="py-3 px-4">Nombre</th>
                     <th class="py-3 px-4">Descripción</th>
-                    <th class="py-3 px-4">Estado</th>
-                    <th class="py-3 px-4 text-right rounded-tr-xl">Acciones</th>
+                    <th class="py-3 px-4">{{ t.lbl_estado }}</th>
+                    <th class="py-3 px-4 text-right rounded-tr-xl">{{ t.lbl_acciones }}</th>
                 </tr>
             </thead>
-            <tbody id="tbody-categorias" class="divide-y divide-slate-100 text-sm">
+            <tbody id="tbody-categorias" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
                 {% for cat in categorias %}
-                    <tr data-fila-buscable class="hover:bg-slate-50/80 transition-colors">
-                        <td class="py-3.5 px-4 font-mono-kpi text-slate-500">{{ cat.id }}</td>
-                        <td class="py-3.5 px-4 font-semibold text-slate-900">{{ cat.nombre }}</td>
-                        <td class="py-3.5 px-4 text-slate-500 text-xs">{{ cat.descripcion|default:"Sin descripción"|truncatechars:70 }}</td>
+                    <tr data-fila-buscable class="hover:bg-slate-50/80 dark:hover:bg-slate-800/60 transition-colors">
+                        <td class="py-3.5 px-4 font-mono-kpi text-slate-500 dark:text-slate-400">{{ cat.id }}</td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100">{{ cat.nombre }}</td>
+                        <td class="py-3.5 px-4 text-slate-500 dark:text-slate-400 text-xs">{{ cat.descripcion|default:"Sin descripción"|truncatechars:70 }}</td>
                         <td class="py-3.5 px-4">
                             {% if cat.is_active %}
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Activa</span>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">{{ t.lbl_activa }}</span>
                             {% else %}
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">Inactiva</span>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">{{ t.lbl_inactiva }}</span>
                             {% endif %}
                         </td>
                         <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1.5">
-                            <a href="{% url 'catalogo:categoria_editar' cat.pk %}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-blue-500 text-slate-700 hover:text-blue-600 text-xs font-semibold transition-colors">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Editar
+                            <a href="{% url 'catalogo:categoria_editar' cat.pk %}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-cyan-400 text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-cyan-400 text-xs font-semibold transition-colors">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i> {{ t.lbl_editar }}
                             </a>
                             <button type="button"
-                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition-colors"
+                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-xs font-semibold transition-colors"
                                     data-modal-open="modalEliminarCategoria"
                                     data-confirmar-eliminar
                                     data-url="{% url 'catalogo:categoria_eliminar' cat.pk %}"
                                     data-nombre="{{ cat.nombre }}">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Eliminar
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> {{ t.lbl_eliminar }}
                             </button>
                         </td>
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="5" class="py-8 text-center text-sm text-slate-500">No hay categorías registradas.</td>
+                        <td colspan="5" class="py-8 text-center text-sm text-slate-500 dark:text-slate-400">{{ t.cat_vacio }}</td>
                     </tr>
                 {% endfor %}
             </tbody>
@@ -72,23 +72,23 @@
 
 <!-- Modal Nativo Confirmación Eliminación -->
 <div id="modalEliminarCategoria" class="nt-modal hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md overflow-hidden">
         <form method="post" action="">
             {% csrf_token %}
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                <h5 class="font-display font-bold text-rose-600 flex items-center gap-2">
-                    <i data-lucide="alert-triangle" class="w-5 h-5"></i> Confirmar eliminación
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h5 class="font-display font-bold text-rose-600 dark:text-rose-400 flex items-center gap-2">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i> {{ t.lbl_confirmar_elim }}
                 </h5>
-                <button type="button" data-modal-close class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                <button type="button" data-modal-close class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <div class="p-6 text-sm text-slate-600">
-                ¿Estás seguro de eliminar la categoría <strong class="text-slate-900" data-modal-nombre></strong>? Esta acción no se puede deshacer.
+            <div class="p-6 text-sm text-slate-600 dark:text-slate-300">
+                ¿Estás seguro de eliminar la categoría <strong class="text-slate-900 dark:text-white" data-modal-nombre></strong>? Esta acción no se puede deshacer.
             </div>
-            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
-                <button type="button" data-modal-close class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-100">Cancelar</button>
-                <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Sí, eliminar</button>
+            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800 border-t border-slate-100 dark:border-slate-700 flex justify-end gap-2">
+                <button type="button" data-modal-close class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-700">{{ t.lbl_cancelar }}</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">{{ t.lbl_si_eliminar }}</button>
             </div>
         </form>
     </div>

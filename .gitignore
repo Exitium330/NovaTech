@@ -19,8 +19,9 @@ db.sqlite3-journal
 *.log
 local_settings.py
 
-# Estáticos recolectados y temporales
+# Estáticos recolectados, media local de perfiles y temporales
 staticfiles/
+media/perfiles/
 .vscode/
 .idea/
 .DS_Store

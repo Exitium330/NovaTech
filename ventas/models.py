@@ -18,6 +18,22 @@ class Pedido(models.Model):
         (ESTADO_CANCELADO, 'Cancelado'),
     ]
 
+    METODO_TARJETA = 'tarjeta'
+    METODO_PSE = 'pse'
+    METODO_NEQUI = 'nequi'
+    METODO_PAGO_CHOICES = [
+        (METODO_TARJETA, 'Tarjeta Crédito/Débito'),
+        (METODO_PSE, 'PSE Simulado'),
+        (METODO_NEQUI, 'Nequi / Transferencia'),
+    ]
+
+    PAGO_APROBADO = 'aprobado'
+    PAGO_PENDIENTE = 'pendiente_verificacion'
+    ESTADO_PAGO_CHOICES = [
+        (PAGO_APROBADO, 'Aprobado'),
+        (PAGO_PENDIENTE, 'Pendiente de verificación'),
+    ]
+
     cliente = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -30,6 +46,25 @@ class Pedido(models.Model):
         max_length=20,
         choices=ESTADO_CHOICES,
         default=ESTADO_PENDIENTE,
+    )
+    metodo_pago = models.CharField(
+        'método de pago',
+        max_length=20,
+        choices=METODO_PAGO_CHOICES,
+        default=METODO_TARJETA,
+    )
+    estado_pago = models.CharField(
+        'estado de pago',
+        max_length=25,
+        choices=ESTADO_PAGO_CHOICES,
+        default=PAGO_APROBADO,
+    )
+    referencia_pago = models.CharField(
+        'referencia de pago',
+        max_length=32,
+        blank=True,
+        default='',
+        db_index=True,
     )
     direccion_entrega = models.CharField('dirección de entrega', max_length=150)
     observaciones = models.TextField('observaciones', blank=True, default='')

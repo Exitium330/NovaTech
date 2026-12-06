@@ -21,6 +21,11 @@ html {
     scroll-behavior: smooth;
 }
 
+html.dark {
+    color-scheme: dark;
+    background-color: #020617;
+}
+
 html.nt-preload body {
     opacity: 0;
 }
@@ -33,8 +38,17 @@ body {
     transition: opacity 0.14s ease-out;
 }
 
+html.dark body {
+    background-color: #020617;
+    color: #F1F5F9;
+}
+
 body[data-private-page="true"] {
     background-color: var(--nt-dash-bg);
+}
+
+html.dark body[data-private-page="true"] {
+    background-color: #0B1120;
 }
 
 /* Barra de progreso superior para navegación fluida */
@@ -56,12 +70,12 @@ body[data-private-page="true"] {
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: none;
     }
 }
 
 .nt-fade-in {
-    animation: nt-content-fade 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: nt-content-fade 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 h1, h2, h3, h4, h5, h6, .font-display {
@@ -86,9 +100,24 @@ h1, h2, h3, h4, h5, h6, .font-display {
     border-color: #CBD5E1;
 }
 
+html.dark .nt-card-hover:hover {
+    box-shadow: 0 20px 35px -12px rgba(2, 6, 23, 0.65), 0 8px 16px -8px rgba(37, 99, 235, 0.22);
+    border-color: #334155;
+}
+
 /* Estados modernos de validación en tiempo real */
 .nt-input {
     transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+html.dark .nt-input {
+    background-color: #0F172A;
+    border-color: #334155;
+    color: #F1F5F9;
+}
+
+html.dark .nt-input::placeholder {
+    color: #64748B;
 }
 
 .nt-input:focus {
@@ -162,6 +191,10 @@ h1, h2, h3, h4, h5, h6, .font-display {
     font-weight: 600;
 }
 
+html.dark .pwd-rule.is-met {
+    color: #34D399;
+}
+
 .pwd-rule.is-met .rule-icon {
     color: var(--nt-emerald);
     font-weight: 700;
@@ -185,4 +218,39 @@ h1, h2, h3, h4, h5, h6, .font-display {
 
 .novatech-toast-enter {
     animation: nt-toast-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Modal enriquecido y visor con zoom suave (Paso 8) */
+@keyframes nt-modal-pop {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.nt-modal-panel-enter {
+    animation: nt-modal-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nt-zoom-stage {
+    position: relative;
+    overflow: hidden;
+    cursor: zoom-in;
+}
+
+.nt-zoom-stage.is-zoomed {
+    cursor: zoom-out;
+}
+
+.nt-zoom-img {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.nt-zoom-stage.is-zoomed .nt-zoom-img {
+    transform: scale(2.05);
 }

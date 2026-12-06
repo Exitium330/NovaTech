@@ -1,10 +1,23 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="es" class="nt-preload">
+<html lang="{{ idioma|default:'es' }}" class="nt-preload">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Panel NovaTech{% endblock %}</title>
+    <title>{% block title %}{{ t.panel_novatech }}{% endblock %}</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('novatech_theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (_e) {}
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -12,6 +25,7 @@
     <script>
         if (typeof tailwind !== 'undefined') {
             tailwind.config = {
+                darkMode: 'class',
                 theme: {
                     extend: {
                         fontFamily: {
@@ -29,10 +43,10 @@
     <noscript><style>html.nt-preload body { opacity: 1 !important; }</style></noscript>
     <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
-    <link href="{% static 'css/animaciones.css' %}" rel="stylesheet">
+    <link href="{% static 'css/animaciones.css' %}?v=8.1" rel="stylesheet">
     {% block extra_css %}{% endblock %}
 </head>
-<body data-private-page="true" data-layout="dashboard" class="bg-[#F1F5F9] text-slate-900 min-h-screen antialiased">
+<body data-private-page="true" data-layout="dashboard" class="bg-[#F1F5F9] dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 min-h-screen antialiased">
     <div id="nt-nav-bar" class="opacity-0 pointer-events-none"></div>
     <!-- Backdrop Sidebar Móvil -->
     <div id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-xs lg:hidden"></div>
@@ -40,7 +54,7 @@
     <div class="flex min-h-screen">
         <!-- Sidebar Lateral Fijo (#0B0F19) -->
         <aside id="dashboardSidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-[#0B0F19] text-slate-300 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out border-r border-slate-800/80">
-            <div class="px-5 py-4 border-b border-slate-800/80">
+            <div class="px-5 py-4 border-b border-slate-800/80 space-y-2.5">
                 <a href="{% url 'core:inicio' %}" data-no-pjax class="flex items-center gap-2.5">
                     <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect width="40" height="40" rx="10" fill="#2563EB"/>
@@ -51,64 +65,93 @@
                         Nova<span class="text-cyan-400">Tech</span>
                     </span>
                 </a>
+                {% if request.user.rol == 'admin' %}
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-[11px] font-semibold">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> {{ t.rol_badge_admin }}
+                    </div>
+                {% elif request.user.rol == 'empleado' %}
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-semibold">
+                        <i data-lucide="wrench" class="w-3.5 h-3.5"></i> {{ t.rol_badge_empleado }}
+                    </div>
+                {% else %}
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-violet-500/15 border border-violet-400/30 text-violet-300 text-[11px] font-semibold">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> {{ t.rol_badge_cliente }}
+                    </div>
+                {% endif %}
             </div>
 
             <nav id="nt-primary-nav" class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
                 {% if request.user.rol == 'admin' %}
-                    <p class="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">Administración</p>
-                    <a href="{% url 'ventas:dashboard_admin' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/ventas/dashboard/admin/' in request.path %}bg-blue-600 text-white shadow-lg shadow-blue-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
-                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard Admin
+                    <p class="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-blue-400/80">{{ t.side_admin }}</p>
+                    <a href="{% url 'ventas:dashboard_admin' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/ventas/dashboard/admin/' in request.path %}bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> {{ t.side_dash_admin }}
                     </a>
-                    <a href="{% url 'usuarios:gestion_lista' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/usuarios/gestion/' in request.path %}bg-blue-600 text-white shadow-lg shadow-blue-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
-                        <i data-lucide="users" class="w-4 h-4"></i> Usuarios y Clientes
+                    <a href="{% url 'usuarios:gestion_lista' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/usuarios/gestion/' in request.path %}bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                        <i data-lucide="users" class="w-4 h-4"></i> {{ t.side_usuarios }}
                     </a>
-                    <a href="{% url 'catalogo:categorias_lista' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/catalogo/categorias/' in request.path %}bg-blue-600 text-white shadow-lg shadow-blue-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
-                        <i data-lucide="tags" class="w-4 h-4"></i> Categorías
+                    <a href="{% url 'catalogo:categorias_lista' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/catalogo/categorias/' in request.path %}bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                        <i data-lucide="tags" class="w-4 h-4"></i> {{ t.side_categorias }}
                     </a>
-                    <a href="{% url 'catalogo:productos_lista' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/catalogo/productos/' in request.path %}bg-blue-600 text-white shadow-lg shadow-blue-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
-                        <i data-lucide="laptop" class="w-4 h-4"></i> Productos
+                    <a href="{% url 'catalogo:productos_lista' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/catalogo/productos/' in request.path %}bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                        <i data-lucide="laptop" class="w-4 h-4"></i> {{ t.side_productos }}
                     </a>
-                    <a href="{% url 'catalogo:servicios_lista' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/catalogo/servicios/' in request.path %}bg-blue-600 text-white shadow-lg shadow-blue-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
-                        <i data-lucide="wrench" class="w-4 h-4"></i> Servicios
+                    <a href="{% url 'catalogo:servicios_lista' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/catalogo/servicios/' in request.path %}bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                        <i data-lucide="wrench" class="w-4 h-4"></i> {{ t.side_servicios }}
                     </a>
-                    <a href="{% url 'ventas:gestion_ventas' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/ventas/gestion/' in request.path %}bg-blue-600 text-white shadow-lg shadow-blue-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
-                        <i data-lucide="receipt" class="w-4 h-4"></i> Gestión de Ventas
+                    <a href="{% url 'ventas:gestion_ventas' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/ventas/gestion/' in request.path %}bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                        <i data-lucide="receipt" class="w-4 h-4"></i> {{ t.side_ventas }}
                     </a>
                 {% elif request.user.rol == 'empleado' %}
-                    <p class="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">Operación</p>
-                    <a href="{% url 'ventas:dashboard_empleado' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/ventas/dashboard/empleado/' in request.path %}bg-blue-600 text-white shadow-lg shadow-blue-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
-                        <i data-lucide="clipboard-check" class="w-4 h-4"></i> Dashboard Empleado
+                    <p class="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-emerald-400/80">{{ t.side_operacion }}</p>
+                    <a href="{% url 'ventas:dashboard_empleado' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/ventas/dashboard/empleado/' in request.path %}bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                        <i data-lucide="clipboard-check" class="w-4 h-4"></i> {{ t.side_dash_empleado }}
                     </a>
-                    <a href="{% url 'catalogo:productos_lista' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/catalogo/productos/' in request.path %}bg-blue-600 text-white shadow-lg shadow-blue-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
-                        <i data-lucide="laptop" class="w-4 h-4"></i> Productos
+                    <a href="{% url 'catalogo:productos_lista' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/catalogo/productos/' in request.path %}bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                        <i data-lucide="laptop" class="w-4 h-4"></i> {{ t.side_productos }}
                     </a>
-                    <a href="{% url 'catalogo:servicios_lista' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/catalogo/servicios/' in request.path %}bg-blue-600 text-white shadow-lg shadow-blue-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
-                        <i data-lucide="wrench" class="w-4 h-4"></i> Servicios
+                    <a href="{% url 'catalogo:servicios_lista' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/catalogo/servicios/' in request.path %}bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                        <i data-lucide="wrench" class="w-4 h-4"></i> {{ t.side_servicios }}
                     </a>
                 {% else %}
-                    <p class="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">Mi Cuenta</p>
-                    <a href="{% url 'ventas:dashboard_cliente' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/ventas/dashboard/cliente/' in request.path %}bg-blue-600 text-white shadow-lg shadow-blue-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
-                        <i data-lucide="shopping-bag" class="w-4 h-4"></i> Mis Compras
+                    <p class="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-cyan-400/80">{{ t.side_mi_cuenta }}</p>
+                    <a href="{% url 'ventas:dashboard_cliente' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/ventas/dashboard/cliente/' in request.path %}bg-gradient-to-r from-cyan-600 to-violet-600 text-white shadow-lg shadow-violet-600/25{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                        <i data-lucide="shopping-bag" class="w-4 h-4"></i> {{ t.side_mis_compras }}
                     </a>
                     <a href="{% url 'core:productos' %}" data-no-pjax class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white transition-all">
-                        <i data-lucide="laptop" class="w-4 h-4"></i> Explorar Productos
+                        <i data-lucide="laptop" class="w-4 h-4"></i> {{ t.side_explorar_productos }}
                     </a>
                     <a href="{% url 'core:servicios' %}" data-no-pjax class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white transition-all">
-                        <i data-lucide="wrench" class="w-4 h-4"></i> Solicitar Servicios
+                        <i data-lucide="wrench" class="w-4 h-4"></i> {{ t.side_solicitar_servicios }}
                     </a>
                 {% endif %}
 
                 <div class="my-3 border-t border-slate-800/80"></div>
+                <a href="{% url 'usuarios:mi_perfil' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all {% if '/usuarios/perfil/' in request.path %}{% if request.user.rol == 'admin' %}bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/25{% elif request.user.rol == 'empleado' %}bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-600/25{% else %}bg-gradient-to-r from-cyan-600 to-violet-600 text-white shadow-lg shadow-violet-600/25{% endif %}{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                    <i data-lucide="user-circle" class="w-4 h-4"></i> {{ t.side_mi_perfil }}
+                </a>
                 <a href="{% url 'core:inicio' %}" data-no-pjax class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white transition-all">
-                    <i data-lucide="store" class="w-4 h-4"></i> Ver Sitio Público
+                    <i data-lucide="store" class="w-4 h-4"></i> {{ t.side_ver_sitio }}
                 </a>
             </nav>
 
-            <div class="p-3 border-t border-slate-800/80">
+            <div class="p-3 border-t border-slate-800/80 space-y-2.5">
+                <a href="{% url 'usuarios:mi_perfil' %}" class="flex items-center gap-2.5 px-2 py-1.5 rounded-xl hover:bg-white/5 transition-colors">
+                    <div class="w-9 h-9 aspect-square rounded-full overflow-hidden shrink-0 border border-slate-700 {% if request.user.rol == 'admin' %}bg-gradient-to-br from-blue-600 to-indigo-600{% elif request.user.rol == 'empleado' %}bg-gradient-to-br from-emerald-600 to-teal-500{% else %}bg-gradient-to-br from-cyan-500 to-violet-600{% endif %} flex items-center justify-center">
+                        {% if request.user.avatar %}
+                            <img src="{{ request.user.avatar.url }}" alt="{{ request.user.get_full_name|default:request.user.username }}" class="w-full h-full object-cover object-center">
+                        {% else %}
+                            <span class="font-display text-xs font-bold text-white">{{ request.user.iniciales }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-semibold text-white truncate">{{ request.user.get_full_name|default:request.user.username }}</div>
+                        <div class="text-[11px] text-slate-400 truncate">{{ request.user.get_rol_display }}</div>
+                    </div>
+                </a>
                 <form method="post" action="{% url 'usuarios:logout' %}">
                     {% csrf_token %}
                     <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-slate-700 hover:bg-slate-800 text-slate-200 text-xs font-semibold transition-colors">
-                        <i data-lucide="log-out" class="w-4 h-4"></i> Cerrar sesión
+                        <i data-lucide="log-out" class="w-4 h-4"></i> {{ t.auth_cerrar_sesion }}
                     </button>
                 </form>
             </div>
@@ -116,49 +159,70 @@
 
         <!-- Área Principal del Dashboard -->
         <div class="flex-1 lg:ml-64 flex flex-col min-w-0">
-            <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <button type="button" id="btn-toggle-sidebar" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100" aria-label="Abrir menú">
+            <header class="sticky top-0 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button type="button" id="btn-toggle-sidebar" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="{{ t.side_abrir_menu }}">
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
-                    <h1 id="nt-header-title" class="font-display text-lg sm:text-xl font-bold text-slate-900 truncate">{% block header_title %}Panel NovaTech{% endblock %}</h1>
+                    <h1 id="nt-header-title" class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 truncate">{% block header_title %}{{ t.panel_novatech }}{% endblock %}</h1>
                 </div>
 
-                <div class="flex items-center gap-3">
-                    <div class="hidden sm:block text-right">
-                        <div class="text-sm font-semibold text-slate-800 leading-tight">{{ request.user.get_full_name|default:request.user.username }}</div>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">{{ request.user.get_rol_display }}</span>
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <!-- Selector ES | EN -->
+                    <div class="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5 text-xs font-semibold" role="group" aria-label="{{ t.lang_selector_label }}">
+                        <a href="{% url 'core:cambiar_idioma' %}?idioma=es"
+                           data-no-pjax
+                           data-lang-switch="es"
+                           class="px-2 py-1 rounded-lg transition-colors {% if idioma == 'es' %}bg-blue-600 text-white shadow-xs{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white{% endif %}">
+                            ES
+                        </a>
+                        <a href="{% url 'core:cambiar_idioma' %}?idioma=en"
+                           data-no-pjax
+                           data-lang-switch="en"
+                           class="px-2 py-1 rounded-lg transition-colors {% if idioma == 'en' %}bg-blue-600 text-white shadow-xs{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white{% endif %}">
+                            EN
+                        </a>
                     </div>
-                    <form method="post" action="{% url 'usuarios:logout' %}">
-                        {% csrf_token %}
-                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition-colors">
-                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Salir
-                        </button>
-                    </form>
+
+                    <!-- Interruptor Modo Oscuro / Claro -->
+                    <button type="button"
+                            data-theme-toggle
+                            class="inline-flex items-center justify-center p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                            aria-label="{{ t.theme_toggle_dark }}"
+                            aria-pressed="false">
+                        <span class="dark:hidden inline-flex"><i data-lucide="moon" class="w-4 h-4"></i></span>
+                        <span class="hidden dark:inline-flex"><i data-lucide="sun" class="w-4 h-4"></i></span>
+                    </button>
+
+                    <a href="{% url 'usuarios:mi_perfil' %}" class="flex items-center gap-2.5 pl-1 group" title="{{ t.side_mi_perfil }}">
+                        <div class="hidden sm:block text-right">
+                            <div class="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-tight group-hover:text-blue-600 dark:group-hover:text-cyan-400 transition-colors">{{ request.user.get_full_name|default:request.user.username }}</div>
+                            {% if request.user.rol == 'admin' %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">{{ request.user.get_rol_display }}</span>
+                            {% elif request.user.rol == 'empleado' %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">{{ request.user.get_rol_display }}</span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800">{{ request.user.get_rol_display }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="w-9 h-9 aspect-square rounded-full overflow-hidden shrink-0 border-2 border-slate-200 dark:border-slate-700 group-hover:border-blue-500 dark:group-hover:border-cyan-400 {% if request.user.rol == 'admin' %}bg-gradient-to-br from-blue-600 to-indigo-600{% elif request.user.rol == 'empleado' %}bg-gradient-to-br from-emerald-600 to-teal-500{% else %}bg-gradient-to-br from-cyan-500 to-violet-600{% endif %} flex items-center justify-center transition-colors">
+                            {% if request.user.avatar %}
+                                <img src="{{ request.user.avatar.url }}" alt="{{ request.user.get_full_name|default:request.user.username }}" class="w-full h-full object-cover object-center">
+                            {% else %}
+                                <span class="font-display text-xs font-bold text-white">{{ request.user.iniciales }}</span>
+                            {% endif %}
+                        </div>
+                    </a>
                 </div>
             </header>
 
             <main id="nt-main-content" class="flex-1 p-4 sm:p-6 lg:p-8">
                 {% if messages %}
-                    <div class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0">
-                        {% for message in messages %}
-                            <div class="novatech-toast novatech-toast-enter flex items-center justify-between gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium {% if 'success' in message.tags %}bg-emerald-600 text-white border-emerald-500{% elif 'danger' in message.tags or 'error' in message.tags %}bg-rose-600 text-white border-rose-500{% elif 'warning' in message.tags %}bg-amber-500 text-slate-950 border-amber-400{% else %}bg-slate-900 text-white border-slate-700{% endif %}" role="alert">
-                                <div class="flex items-center gap-2.5">
-                                    <i data-lucide="{% if 'success' in message.tags %}check-circle-2{% elif 'danger' in message.tags or 'error' in message.tags %}alert-circle{% elif 'warning' in message.tags %}alert-triangle{% else %}bell{% endif %}" class="w-4 h-4 shrink-0"></i>
-                                    <span>{{ message }}</span>
-                                </div>
-                                <button type="button" data-dismiss-parent class="opacity-80 hover:opacity-100" aria-label="Cerrar">
-                                    <i data-lucide="x" class="w-4 h-4"></i>
-                                </button>
-                            </div>
-                        {% endfor %}
-                    </div>
-
                     <div class="mb-5 space-y-2">
                         {% for message in messages %}
-                            <div class="novatech-alert flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-sm font-medium {% if 'success' in message.tags %}bg-emerald-50 text-emerald-800 border-emerald-200{% elif 'danger' in message.tags or 'error' in message.tags %}bg-rose-50 text-rose-800 border-rose-200{% elif 'warning' in message.tags %}bg-amber-50 text-amber-800 border-amber-200{% else %}bg-blue-50 text-blue-800 border-blue-200{% endif %}" role="alert">
+                            <div class="novatech-alert flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-sm font-medium {% if 'success' in message.tags %}bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800{% elif 'danger' in message.tags or 'error' in message.tags %}bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 border-rose-200 dark:border-rose-800{% elif 'warning' in message.tags %}bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800{% else %}bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200 border-blue-200 dark:border-blue-800{% endif %}" role="alert">
                                 <span>{{ message }}</span>
-                                <button type="button" data-dismiss-parent class="opacity-60 hover:opacity-100" aria-label="Cerrar">
+                                <button type="button" data-dismiss-parent class="opacity-60 hover:opacity-100" aria-label="{{ t.msg_cerrar }}">
                                     <i data-lucide="x" class="w-4 h-4"></i>
                                 </button>
                             </div>
@@ -171,8 +235,9 @@
         </div>
     </div>
 
-    <script src="{% static 'js/ui_novatech.js' %}"></script>
-    <script src="{% static 'js/catalogo_preview.js' %}"></script>
+    {{ t_js|json_script:"nt-i18n-js" }}
+    <script src="{% static 'js/ui_novatech.js' %}?v=8.1"></script>
+    <script src="{% static 'js/catalogo_preview.js' %}?v=6.1"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

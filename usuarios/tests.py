@@ -1,9 +1,12 @@
 import json
-
+import tempfile
 from decimal import Decimal
+from io import BytesIO
 
-from django.test import Client, TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from PIL import Image
 
 from catalogo.models import Categoria, Producto
 from ventas.models import DetallePedido, Pedido
@@ -261,3 +264,136 @@ class AutenticacionYRolesTests(TestCase):
         )
         self.assertEqual(resp_del_ok.status_code, 200)
         self.assertFalse(Usuario.objects.filter(pk=mateo.pk).exists())
+
+    def _crear_imagen_prueba(self, nombre='avatar.png', formato='PNG'):
+        buf = BytesIO()
+        img = Image.new('RGB', (64, 64), color=(37, 99, 235))
+        img.save(buf, format=formato)
+        return SimpleUploadedFile(nombre, buf.getvalue(), content_type=f'image/{formato.lower()}')
+
+    def test_registro_avatar_valido_e_invalido(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with override_settings(MEDIA_ROOT=tmp_dir):
+                # Archivo inválido (.txt) rechazado
+                txt_file = SimpleUploadedFile('malware.txt', b'not-an-image', content_type='text/plain')
+                resp_bad_ext = self.client.post(
+                    reverse('usuarios:registro'),
+                    {
+                        'first_name': 'Camila',
+                        'last_name': 'Vega',
+                        'username': 'camila_bad',
+                        'email': 'camila.bad@novatech.com',
+                        'documento': '1050607080',
+                        'telefono': '3001122334',
+                        'direccion': 'Calle 45 # 10-20',
+                        'password': 'CamilaNova2026!',
+                        'confirm_password': 'CamilaNova2026!',
+                        'acepto_datos': 'on',
+                        'avatar': txt_file,
+                    },
+                )
+                self.assertEqual(resp_bad_ext.status_code, 400)
+                self.assertFalse(Usuario.objects.filter(username='camila_bad').exists())
+
+                # Archivo > 2 MB rechazado
+                big_file = SimpleUploadedFile(
+                    'pesado.png',
+                    b'0' * (2 * 1024 * 1024 + 64),
+                    content_type='image/png',
+                )
+                resp_bad_size = self.client.post(
+                    reverse('usuarios:registro'),
+                    {
+                        'first_name': 'Camila',
+                        'last_name': 'Vega',
+                        'username': 'camila_big',
+                        'email': 'camila.big@novatech.com',
+                        'documento': '1050607081',
+                        'telefono': '3001122334',
+                        'direccion': 'Calle 45 # 10-20',
+                        'password': 'CamilaNova2026!',
+                        'confirm_password': 'CamilaNova2026!',
+                        'acepto_datos': 'on',
+                        'avatar': big_file,
+                    },
+                )
+                self.assertEqual(resp_bad_size.status_code, 400)
+                self.assertFalse(Usuario.objects.filter(username='camila_big').exists())
+
+                # Registro con avatar PNG válido
+                avatar_ok = self._crear_imagen_prueba('camila.png')
+                resp_ok = self.client.post(
+                    reverse('usuarios:registro'),
+                    {
+                        'first_name': 'Camila',
+                        'last_name': 'Vega',
+                        'username': 'camila_ok',
+                        'email': 'camila.ok@novatech.com',
+                        'documento': '1050607082',
+                        'telefono': '3001122334',
+                        'direccion': 'Calle 45 # 10-20',
+                        'password': 'CamilaNova2026!',
+                        'confirm_password': 'CamilaNova2026!',
+                        'acepto_datos': 'on',
+                        'avatar': avatar_ok,
+                    },
+                )
+                self.assertEqual(resp_ok.status_code, 302)
+                creada = Usuario.objects.get(username='camila_ok')
+                self.assertTrue(bool(creada.avatar))
+                self.assertTrue(creada.avatar.name.startswith('perfiles/'))
+                self.assertEqual(creada.iniciales, 'CV')
+
+    def test_mi_perfil_todos_los_roles_y_avatar(self):
+        # Sin sesión redirige a login
+        resp_anon = self.client.get(reverse('usuarios:mi_perfil'))
+        self.assertEqual(resp_anon.status_code, 302)
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            with override_settings(MEDIA_ROOT=tmp_dir):
+                casos = [
+                    (self.admin, reverse('ventas:dashboard_admin'), 'CM'),
+                    (self.empleado, reverse('ventas:dashboard_empleado'), 'LG'),
+                    (self.cliente, reverse('ventas:dashboard_cliente'), 'AR'),
+                ]
+                for usr, dash_url, iniciales in casos:
+                    self.client.force_login(usr)
+                    # Antes de subir avatar muestra iniciales
+                    resp_dash_sin = self.client.get(dash_url)
+                    self.assertEqual(resp_dash_sin.status_code, 200)
+                    self.assertContains(resp_dash_sin, reverse('usuarios:mi_perfil'))
+                    self.assertContains(resp_dash_sin, iniciales)
+
+                    resp_get = self.client.get(reverse('usuarios:mi_perfil'))
+                    self.assertEqual(resp_get.status_code, 200)
+
+                    # Subir foto y actualizar datos
+                    resp_post = self.client.post(
+                        reverse('usuarios:mi_perfil'),
+                        {
+                            'first_name': usr.first_name,
+                            'last_name': usr.last_name,
+                            'telefono': '3159998877',
+                            'direccion': 'Carrera 80 # 30-15',
+                            'avatar': self._crear_imagen_prueba(f'{usr.username}.png'),
+                        },
+                    )
+                    self.assertEqual(resp_post.status_code, 302)
+                    usr.refresh_from_db()
+                    self.assertEqual(usr.telefono, '3159998877')
+                    self.assertTrue(bool(usr.avatar))
+
+                    # Dashboard ahora renderiza la imagen con object-cover
+                    resp_dash_con = self.client.get(dash_url)
+                    self.assertContains(resp_dash_con, usr.avatar.url)
+                    self.assertContains(resp_dash_con, 'object-cover object-center')
+
+                    # Eliminar avatar
+                    resp_del = self.client.post(
+                        reverse('usuarios:mi_perfil'),
+                        {'accion': 'eliminar_avatar'},
+                    )
+                    self.assertEqual(resp_del.status_code, 302)
+                    usr.refresh_from_db()
+                    self.assertFalse(bool(usr.avatar))
+                    self.client.logout()

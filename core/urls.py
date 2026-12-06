@@ -10,4 +10,5 @@ urlpatterns = [
     path('productos/', views.productos, name='productos'),
     path('servicios/', views.servicios, name='servicios'),
     path('contacto/', views.contacto, name='contacto'),
+    path('cambiar-idioma/', views.cambiar_idioma, name='cambiar_idioma'),
 ]

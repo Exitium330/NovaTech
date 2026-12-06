@@ -1,6 +1,7 @@
-document.addEventListener('DOMContentLoaded', () => {
+function initValidacionesRegistro() {
     const form = document.getElementById('form-registro');
-    if (!form) return;
+    if (!form || form.dataset.ntRegBound === '1') return;
+    form.dataset.ntRegBound = '1';
 
     const btnCrear = document.getElementById('btn-crear-cuenta');
     const campos = {
@@ -56,6 +57,16 @@ document.addEventListener('DOMContentLoaded', () => {
     let usernameTimer = null;
     let usernameSeq = 0;
 
+    let avatarValido = true;
+    const inputAvatar = document.getElementById('avatar');
+    const avatarPreview = document.getElementById('avatar-registro-preview');
+    const avatarPlaceholder = document.getElementById('avatar-registro-placeholder');
+    const btnLimpiarAvatar = document.getElementById('btn-limpiar-avatar-registro');
+    const avatarNombre = document.getElementById('avatar-registro-nombre');
+    const feedbackAvatar = document.getElementById('feedback-avatar');
+    const extAvatarValidas = ['jpg', 'jpeg', 'png', 'webp'];
+    const maxAvatarBytes = 2 * 1024 * 1024;
+
     function mostrarEstadoCampo(nombre, esValido, mensajeError = '') {
         const input = campos[nombre];
         const feedback = document.getElementById(`feedback-${nombre}`);
@@ -84,11 +95,136 @@ document.addEventListener('DOMContentLoaded', () => {
         const todosValidos = Object.values(estadoValidez).every(Boolean);
         btnCrear.disabled = !(
             todosValidos &&
+            avatarValido &&
             !emailDuplicado &&
             !emailPendiente &&
             !usernameDuplicado &&
             !usernamePendiente
         );
+    }
+
+    function mostrarBotonLimpiarAvatar(visible) {
+        if (!btnLimpiarAvatar) return;
+        btnLimpiarAvatar.classList.toggle('hidden', !visible);
+        btnLimpiarAvatar.style.display = visible ? 'inline-flex' : 'none';
+    }
+
+    function resetearPreviewAvatar() {
+        if (avatarPreview) {
+            avatarPreview.removeAttribute('src');
+            avatarPreview.classList.add('hidden');
+            avatarPreview.style.display = 'none';
+        }
+        if (avatarPlaceholder) {
+            avatarPlaceholder.classList.remove('hidden');
+            avatarPlaceholder.style.display = 'inline-flex';
+        }
+        if (avatarNombre) {
+            avatarNombre.textContent = '';
+            avatarNombre.classList.add('hidden');
+            avatarNombre.style.display = 'none';
+        }
+        mostrarBotonLimpiarAvatar(false);
+    }
+
+    function mostrarPreviewAvatar(dataUrl, nombreArchivo) {
+        if (avatarPreview && dataUrl) {
+            avatarPreview.src = dataUrl;
+            avatarPreview.classList.remove('hidden');
+            avatarPreview.style.display = 'block';
+        }
+        if (avatarPlaceholder) {
+            avatarPlaceholder.classList.add('hidden');
+            avatarPlaceholder.style.display = 'none';
+        }
+        if (avatarNombre && nombreArchivo) {
+            avatarNombre.textContent = nombreArchivo;
+            avatarNombre.classList.remove('hidden');
+            avatarNombre.style.display = 'block';
+        }
+        mostrarBotonLimpiarAvatar(true);
+    }
+
+    if (inputAvatar) {
+        inputAvatar.addEventListener('change', () => {
+            const archivo = inputAvatar.files && inputAvatar.files[0];
+            if (feedbackAvatar) {
+                feedbackAvatar.textContent = '';
+                feedbackAvatar.classList.add('hidden');
+            }
+            inputAvatar.classList.remove('is-invalid');
+
+            if (!archivo) {
+                resetearPreviewAvatar();
+                avatarValido = true;
+                actualizarBotonSubmit();
+                return;
+            }
+
+            const ext = (archivo.name.split('.').pop() || '').toLowerCase();
+            if (!extAvatarValidas.includes(ext)) {
+                resetearPreviewAvatar();
+                mostrarBotonLimpiarAvatar(true);
+                avatarValido = false;
+                inputAvatar.classList.add('is-invalid');
+                if (feedbackAvatar) {
+                    const msgFmt = window.ntT
+                        ? window.ntT('avatar_err_formato', 'Formato no permitido. Usa JPG, JPEG, PNG o WEBP.')
+                        : 'Formato no permitido. Usa JPG, JPEG, PNG o WEBP.';
+                    feedbackAvatar.textContent = msgFmt;
+                    feedbackAvatar.classList.remove('hidden');
+                }
+                actualizarBotonSubmit();
+                return;
+            }
+
+            if (archivo.size > maxAvatarBytes) {
+                resetearPreviewAvatar();
+                mostrarBotonLimpiarAvatar(true);
+                avatarValido = false;
+                inputAvatar.classList.add('is-invalid');
+                if (feedbackAvatar) {
+                    const msgPeso = window.ntT
+                        ? window.ntT('avatar_err_peso', 'La imagen de perfil no puede superar los 2 MB.')
+                        : 'La imagen de perfil no puede superar los 2 MB.';
+                    feedbackAvatar.textContent = msgPeso;
+                    feedbackAvatar.classList.remove('hidden');
+                }
+                actualizarBotonSubmit();
+                return;
+            }
+
+            avatarValido = true;
+            mostrarBotonLimpiarAvatar(true);
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const resultado = ev && ev.target ? ev.target.result : '';
+                if (resultado) {
+                    mostrarPreviewAvatar(resultado, archivo.name);
+                }
+            };
+            reader.onerror = () => {
+                if (window.URL && URL.createObjectURL) {
+                    mostrarPreviewAvatar(URL.createObjectURL(archivo), archivo.name);
+                }
+            };
+            reader.readAsDataURL(archivo);
+            actualizarBotonSubmit();
+        });
+    }
+
+    if (btnLimpiarAvatar && inputAvatar) {
+        btnLimpiarAvatar.addEventListener('click', () => {
+            inputAvatar.value = '';
+            inputAvatar.classList.remove('is-invalid');
+            if (feedbackAvatar) {
+                feedbackAvatar.textContent = '';
+                feedbackAvatar.classList.add('hidden');
+            }
+            resetearPreviewAvatar();
+            avatarValido = true;
+            actualizarBotonSubmit();
+        });
     }
 
     function actualizarChecklistPassword(valor) {
@@ -445,4 +581,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
     actualizarBotonSubmit();
-});
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initValidacionesRegistro);
+} else {
+    initValidacionesRegistro();
+}
+document.addEventListener('nt:page-loaded', initValidacionesRegistro);

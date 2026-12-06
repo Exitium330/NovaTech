@@ -6,6 +6,8 @@ from django.contrib import messages
 from django.contrib.auth import logout
 from django.shortcuts import redirect
 
+from core.i18n import SESSION_KEY_IDIOMA, obtener_idioma, traducir
+
 
 def aplicar_cabeceras_no_cache(response):
     """Evita almacenamiento en caché o bfcache para impedir volver con flechas tras logout."""
@@ -37,16 +39,19 @@ def rol_requerido(*roles_permitidos):
                 return aplicar_cabeceras_no_cache(redirect(f'{ruta_login}?next={destino}'))
 
             if not request.user.is_active:
+                idioma = obtener_idioma(request)
                 logout(request)
-                messages.error(request, 'Tu cuenta se encuentra desactivada. Contacta al administrador.')
+                request.session[SESSION_KEY_IDIOMA] = idioma
+                messages.error(request, traducir('msg_cuenta_inactiva', idioma))
                 return aplicar_cabeceras_no_cache(
                     redirect(getattr(settings, 'LOGIN_URL', '/usuarios/login/'))
                 )
 
             if request.user.rol not in roles_permitidos:
+                idioma = obtener_idioma(request)
                 messages.warning(
                     request,
-                    'No tienes permisos para acceder a esa sección. Te redirigimos a tu panel.',
+                    traducir('msg_sin_permisos', idioma),
                 )
                 return aplicar_cabeceras_no_cache(redirect(obtener_url_dashboard(request.user)))
 

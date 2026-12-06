@@ -35,6 +35,12 @@ class Usuario(AbstractUser):
         choices=ROL_CHOICES,
         default=ROL_CLIENTE,
     )
+    avatar = models.ImageField(
+        'imagen de perfil',
+        upload_to='perfiles/',
+        null=True,
+        blank=True,
+    )
     acepto_datos = models.BooleanField('acepto tratamiento de datos', default=True)
 
     REQUIRED_FIELDS = ['email', 'first_name', 'last_name', 'documento']
@@ -48,3 +54,14 @@ class Usuario(AbstractUser):
         nombre_completo = self.get_full_name().strip()
         etiqueta = nombre_completo if nombre_completo else self.username
         return f'{etiqueta} ({self.get_rol_display()})'
+
+    @property
+    def iniciales(self):
+        """Retorna 1 o 2 iniciales en mayúsculas para el avatar por defecto."""
+        nombre = (self.first_name or '').strip()
+        apellido = (self.last_name or '').strip()
+        if nombre and apellido:
+            return f'{nombre[0]}{apellido[0]}'.upper()
+        if nombre:
+            return nombre[:2].upper()
+        return (self.username or 'NT')[:2].upper()

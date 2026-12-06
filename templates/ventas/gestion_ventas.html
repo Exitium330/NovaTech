@@ -1,93 +1,93 @@
 {% extends 'base_dashboard.html' %}
 {% load static formato_moneda %}
 
-{% block title %}Gestión de Ventas — NovaTech{% endblock %}
-{% block header_title %}Gestión de Ventas y Pedidos{% endblock %}
+{% block title %}{{ t.ventas_title }}{% endblock %}
+{% block header_title %}{{ t.ventas_header }}{% endblock %}
 
 {% block content %}
-<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6">
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
         <div class="flex items-center gap-2 flex-wrap">
-            <a href="{% url 'ventas:gestion_ventas' %}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {% if not estado_filtro %}bg-blue-600 text-white shadow-sm shadow-blue-600/20{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">Todos</a>
-            <a href="{% url 'ventas:gestion_ventas' %}?estado=pendiente" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {% if estado_filtro == 'pendiente' %}bg-blue-600 text-white shadow-sm shadow-blue-600/20{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">Pendiente</a>
-            <a href="{% url 'ventas:gestion_ventas' %}?estado=en_proceso" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {% if estado_filtro == 'en_proceso' %}bg-blue-600 text-white shadow-sm shadow-blue-600/20{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">En proceso</a>
-            <a href="{% url 'ventas:gestion_ventas' %}?estado=entregado" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {% if estado_filtro == 'entregado' %}bg-blue-600 text-white shadow-sm shadow-blue-600/20{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">Entregado</a>
-            <a href="{% url 'ventas:gestion_ventas' %}?estado=cancelado" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {% if estado_filtro == 'cancelado' %}bg-blue-600 text-white shadow-sm shadow-blue-600/20{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">Cancelado</a>
+            <a href="{% url 'ventas:gestion_ventas' %}" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {% if not estado_filtro %}bg-blue-600 text-white shadow-sm shadow-blue-600/20{% else %}bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700{% endif %}">{{ t.lbl_todos }}</a>
+            <a href="{% url 'ventas:gestion_ventas' %}?estado=pendiente" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {% if estado_filtro == 'pendiente' %}bg-blue-600 text-white shadow-sm shadow-blue-600/20{% else %}bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700{% endif %}">{{ t.est_pendiente }}</a>
+            <a href="{% url 'ventas:gestion_ventas' %}?estado=en_proceso" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {% if estado_filtro == 'en_proceso' %}bg-blue-600 text-white shadow-sm shadow-blue-600/20{% else %}bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700{% endif %}">{{ t.est_en_proceso }}</a>
+            <a href="{% url 'ventas:gestion_ventas' %}?estado=entregado" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {% if estado_filtro == 'entregado' %}bg-blue-600 text-white shadow-sm shadow-blue-600/20{% else %}bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700{% endif %}">{{ t.est_entregado }}</a>
+            <a href="{% url 'ventas:gestion_ventas' %}?estado=cancelado" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all {% if estado_filtro == 'cancelado' %}bg-blue-600 text-white shadow-sm shadow-blue-600/20{% else %}bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700{% endif %}">{{ t.est_cancelado }}</a>
         </div>
 
         <div class="relative w-full lg:w-72">
             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
                 <i data-lucide="search" class="w-4 h-4"></i>
             </span>
-            <input type="search" class="nt-input w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50 focus:bg-white" placeholder="Buscar por # orden o cliente..." data-tabla-buscador data-tabla-objetivo="#tbody-ventas">
+            <input type="search" class="nt-input w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-slate-50 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-800" placeholder="{{ t.ventas_search_ph }}" data-tabla-buscador data-tabla-objetivo="#tbody-ventas">
         </div>
     </div>
 
     <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
             <thead>
-                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50/70">
-                    <th class="py-3 px-4 rounded-tl-xl">Orden</th>
-                    <th class="py-3 px-4">Cliente</th>
-                    <th class="py-3 px-4">Fecha</th>
-                    <th class="py-3 px-4">Total</th>
-                    <th class="py-3 px-4">Estado</th>
-                    <th class="py-3 px-4">Actualizar estado</th>
-                    <th class="py-3 px-4 text-right rounded-tr-xl">Acciones</th>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/70">
+                    <th class="py-3 px-4 rounded-tl-xl">{{ t.lbl_orden }}</th>
+                    <th class="py-3 px-4">{{ t.lbl_cliente }}</th>
+                    <th class="py-3 px-4">{{ t.lbl_fecha }}</th>
+                    <th class="py-3 px-4">{{ t.cart_total }}</th>
+                    <th class="py-3 px-4">{{ t.lbl_estado }}</th>
+                    <th class="py-3 px-4">{{ t.lbl_actualizar_estado }}</th>
+                    <th class="py-3 px-4 text-right rounded-tr-xl">{{ t.lbl_acciones }}</th>
                 </tr>
             </thead>
-            <tbody id="tbody-ventas" class="divide-y divide-slate-100 text-sm">
+            <tbody id="tbody-ventas" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
                 {% for ped in pedidos %}
-                    <tr data-fila-buscable class="hover:bg-slate-50/80 transition-colors">
-                        <td class="py-3.5 px-4 font-mono-kpi font-bold text-slate-900">#{{ ped.id }}</td>
+                    <tr data-fila-buscable class="hover:bg-slate-50/80 dark:hover:bg-slate-800/60 transition-colors">
+                        <td class="py-3.5 px-4 font-mono-kpi font-bold text-slate-900 dark:text-slate-100">#{{ ped.id }}</td>
                         <td class="py-3.5 px-4">
-                            <div class="font-semibold text-slate-900">{{ ped.cliente.get_full_name|default:ped.cliente.username }}</div>
-                            <div class="text-xs text-slate-500">{{ ped.cliente.email }}</div>
+                            <div class="font-semibold text-slate-900 dark:text-slate-100">{{ ped.cliente.get_full_name|default:ped.cliente.username }}</div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400">{{ ped.cliente.email }}</div>
                         </td>
-                        <td class="py-3.5 px-4 text-xs font-mono-kpi text-slate-500">{{ ped.fecha_pedido|date:"d/m/Y H:i" }}</td>
-                        <td class="py-3.5 px-4 font-mono-kpi font-semibold text-blue-600">{{ ped.total|cop }}</td>
+                        <td class="py-3.5 px-4 text-xs font-mono-kpi text-slate-500 dark:text-slate-400">{{ ped.fecha_pedido|date:"d/m/Y H:i" }}</td>
+                        <td class="py-3.5 px-4 font-mono-kpi font-semibold text-blue-600 dark:text-cyan-400">{{ ped.total|cop }}</td>
                         <td class="py-3.5 px-4">
                             {% if ped.estado == 'entregado' %}
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Entregado</span>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">{{ t.est_entregado }}</span>
                             {% elif ped.estado == 'en_proceso' %}
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200">En proceso</span>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800">{{ t.est_en_proceso }}</span>
                             {% elif ped.estado == 'cancelado' %}
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">Cancelado</span>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">{{ t.est_cancelado }}</span>
                             {% else %}
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">Pendiente</span>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">{{ t.est_pendiente }}</span>
                             {% endif %}
                         </td>
                         <td class="py-3.5 px-4">
                             <form method="post" action="{% url 'ventas:cambiar_estado_pedido' ped.pk %}" class="flex items-center gap-1.5">
                                 {% csrf_token %}
-                                <select name="estado" class="nt-input px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white min-w-[130px]">
+                                <select name="estado" class="nt-input px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs bg-white dark:bg-slate-800 dark:text-slate-100 min-w-[130px]">
                                     {% for val, label in estados_choices %}
                                         <option value="{{ val }}" {% if ped.estado == val %}selected{% endif %}>{{ label }}</option>
                                     {% endfor %}
                                 </select>
-                                <button type="submit" class="p-1.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white transition-colors" title="Guardar estado">
+                                <button type="submit" class="p-1.5 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-600 text-blue-600 dark:text-cyan-400 hover:text-white transition-colors" title="{{ t.lbl_guardar }}">
                                     <i data-lucide="check" class="w-4 h-4"></i>
                                 </button>
                             </form>
                         </td>
                         <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1.5">
-                            <button type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-blue-500 text-slate-700 hover:text-blue-600 text-xs font-semibold transition-colors" data-modal-open="modalDetallePedido{{ ped.id }}">
-                                <i data-lucide="eye" class="w-3.5 h-3.5"></i> Detalle
+                            <button type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-cyan-400 text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-cyan-400 text-xs font-semibold transition-colors" data-modal-open="modalDetallePedido{{ ped.id }}">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i> {{ t.lbl_detalle }}
                             </button>
                             <button type="button"
-                                    class="inline-flex items-center p-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 transition-colors"
+                                    class="inline-flex items-center p-1.5 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 transition-colors"
                                     data-modal-open="modalEliminarPedido"
                                     data-confirmar-eliminar
                                     data-url="{% url 'ventas:eliminar_pedido' ped.pk %}"
-                                    data-nombre="Pedido #{{ ped.id }}"
-                                    aria-label="Eliminar pedido">
+                                    data-nombre="{{ t.lbl_orden }} #{{ ped.id }}"
+                                    aria-label="{{ t.ventas_modal_eliminar }}">
                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                             </button>
                         </td>
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="7" class="py-8 text-center text-sm text-slate-500">No hay pedidos registrados con ese filtro.</td>
+                        <td colspan="7" class="py-8 text-center text-sm text-slate-500 dark:text-slate-400">{{ t.ventas_vacio }}</td>
                     </tr>
                 {% endfor %}
             </tbody>
@@ -98,46 +98,57 @@
 <!-- Modales nativos de detalle por pedido -->
 {% for ped in pedidos %}
 <div id="modalDetallePedido{{ ped.id }}" class="nt-modal hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h5 class="font-display font-bold text-slate-900">Detalle del Pedido #{{ ped.id }}</h5>
-            <button type="button" data-modal-close class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <h5 class="font-display font-bold text-slate-900 dark:text-slate-100">{{ t.ventas_modal_detalle }} #{{ ped.id }}</h5>
+            <button type="button" data-modal-close class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
         </div>
         <div class="p-6">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 p-4 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
-                <div><strong class="text-slate-700">Cliente:</strong> {{ ped.cliente.get_full_name|default:ped.cliente.username }}</div>
-                <div><strong class="text-slate-700">Teléfono:</strong> <span class="font-mono-kpi">{{ ped.cliente.telefono }}</span></div>
-                <div><strong class="text-slate-700">Dirección entrega:</strong> {{ ped.direccion_entrega }}</div>
-                <div><strong class="text-slate-700">Observaciones:</strong> {{ ped.observaciones|default:"Ninguna" }}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300">
+                <div><strong class="text-slate-900 dark:text-slate-100">{{ t.lbl_cliente }}:</strong> {{ ped.cliente.get_full_name|default:ped.cliente.username }}</div>
+                <div><strong class="text-slate-900 dark:text-slate-100">{{ t.reg_lbl_telefono }}:</strong> <span class="font-mono-kpi">{{ ped.cliente.telefono }}</span></div>
+                <div><strong class="text-slate-900 dark:text-slate-100">{{ t.cart_direccion }}:</strong> {{ ped.direccion_entrega }}</div>
+                <div><strong class="text-slate-900 dark:text-slate-100">{{ t.lbl_obs }}:</strong> {{ ped.observaciones|default:t.lbl_ninguna }}</div>
+                <div class="flex items-center flex-wrap gap-1.5">
+                    <strong class="text-slate-900 dark:text-slate-100">{{ t.lbl_pago }}:</strong>
+                    <span>{{ ped.get_metodo_pago_display }}</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold {% if ped.estado_pago == 'pendiente_verificacion' %}bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800{% else %}bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800{% endif %}">
+                        {% if ped.estado_pago == 'pendiente_verificacion' %}{{ t.pago_est_pendiente }}{% else %}{{ t.pago_est_aprobado }}{% endif %}
+                    </span>
+                </div>
+                <div>
+                    <strong class="text-slate-900 dark:text-slate-100">{{ t.lbl_referencia_pago }}:</strong>
+                    <span class="font-mono-kpi text-blue-600 dark:text-cyan-400">{{ ped.referencia_pago|default:'—' }}</span>
+                </div>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs border border-slate-200 rounded-xl overflow-hidden">
-                    <thead class="bg-slate-50 text-slate-600">
+                <table class="w-full text-left border-collapse text-xs border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                    <thead class="bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                         <tr>
-                            <th class="py-2.5 px-3 border-b border-slate-200">Ítem</th>
-                            <th class="py-2.5 px-3 border-b border-slate-200">Tipo</th>
-                            <th class="py-2.5 px-3 border-b border-slate-200 text-center">Cant.</th>
-                            <th class="py-2.5 px-3 border-b border-slate-200 text-right">Precio Unit.</th>
-                            <th class="py-2.5 px-3 border-b border-slate-200 text-right">Subtotal</th>
+                            <th class="py-2.5 px-3 border-b border-slate-200 dark:border-slate-700">{{ t.lbl_item }}</th>
+                            <th class="py-2.5 px-3 border-b border-slate-200 dark:border-slate-700">{{ t.lbl_tipo }}</th>
+                            <th class="py-2.5 px-3 border-b border-slate-200 dark:border-slate-700 text-center">{{ t.lbl_cant }}</th>
+                            <th class="py-2.5 px-3 border-b border-slate-200 dark:border-slate-700 text-right">{{ t.lbl_precio_unit }}</th>
+                            <th class="py-2.5 px-3 border-b border-slate-200 dark:border-slate-700 text-right">{{ t.cart_subtotal }}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100">
+                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                         {% for det in ped.detalles.all %}
                             <tr>
-                                <td class="py-2.5 px-3 font-medium text-slate-900">{{ det.nombre_item_snapshot }}</td>
-                                <td class="py-2.5 px-3 text-slate-500">{{ det.get_tipo_item_display }}</td>
+                                <td class="py-2.5 px-3 font-medium text-slate-900 dark:text-slate-100">{{ det.nombre_item_snapshot }}</td>
+                                <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400">{{ det.get_tipo_item_display }}</td>
                                 <td class="py-2.5 px-3 text-center font-mono-kpi">{{ det.cantidad }}</td>
                                 <td class="py-2.5 px-3 text-right font-mono-kpi">{{ det.precio_unitario|cop }}</td>
-                                <td class="py-2.5 px-3 text-right font-mono-kpi font-semibold text-slate-900">{{ det.subtotal|cop }}</td>
+                                <td class="py-2.5 px-3 text-right font-mono-kpi font-semibold text-slate-900 dark:text-slate-100">{{ det.subtotal|cop }}</td>
                             </tr>
                         {% endfor %}
                     </tbody>
-                    <tfoot class="bg-slate-50 border-t border-slate-200">
+                    <tfoot class="bg-slate-50 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700">
                         <tr>
-                            <th colspan="4" class="py-2.5 px-3 text-right text-slate-700">Total Pedido</th>
-                            <th class="py-2.5 px-3 text-right font-mono-kpi text-sm text-blue-600">{{ ped.total|cop }}</th>
+                            <th colspan="4" class="py-2.5 px-3 text-right text-slate-700 dark:text-slate-300">{{ t.lbl_total_pedido }}</th>
+                            <th class="py-2.5 px-3 text-right font-mono-kpi text-sm text-blue-600 dark:text-cyan-400">{{ ped.total|cop }}</th>
                         </tr>
                     </tfoot>
                 </table>
@@ -149,23 +160,23 @@
 
 <!-- Modal Nativo Confirmación Eliminación -->
 <div id="modalEliminarPedido" class="nt-modal hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md overflow-hidden">
         <form method="post" action="">
             {% csrf_token %}
-            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                <h5 class="font-display font-bold text-rose-600 flex items-center gap-2">
-                    <i data-lucide="alert-triangle" class="w-5 h-5"></i> Eliminar pedido
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h5 class="font-display font-bold text-rose-600 dark:text-rose-400 flex items-center gap-2">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i> {{ t.ventas_modal_eliminar }}
                 </h5>
-                <button type="button" data-modal-close class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                <button type="button" data-modal-close class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <div class="p-6 text-sm text-slate-600">
-                ¿Confirmas la eliminación de <strong class="text-slate-900" data-modal-nombre></strong>? Si no estaba cancelado, se devolverá el stock de sus productos.
+            <div class="p-6 text-sm text-slate-600 dark:text-slate-300">
+                ¿Confirmas la eliminación de <strong class="text-slate-900 dark:text-white" data-modal-nombre></strong>? Si no estaba cancelado, se devolverá el stock de sus productos.
             </div>
-            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
-                <button type="button" data-modal-close class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-100">Cancelar</button>
-                <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Sí, eliminar</button>
+            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800 border-t border-slate-100 dark:border-slate-700 flex justify-end gap-2">
+                <button type="button" data-modal-close class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-700">{{ t.lbl_cancelar }}</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">{{ t.lbl_si_eliminar }}</button>
             </div>
         </form>
     </div>

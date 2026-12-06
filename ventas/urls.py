@@ -13,4 +13,5 @@ urlpatterns = [
     path('gestion/', views.gestion_ventas, name='gestion_ventas'),
     path('gestion/<int:pk>/estado/', views.cambiar_estado_pedido, name='cambiar_estado_pedido'),
     path('gestion/<int:pk>/eliminar/', views.eliminar_pedido, name='eliminar_pedido'),
+    path('mensajes/<int:pk>/leido/', views.marcar_mensaje_leido, name='marcar_mensaje_leido'),
 ]

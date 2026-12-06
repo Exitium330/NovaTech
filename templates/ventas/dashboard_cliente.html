@@ -1,108 +1,199 @@
 {% extends 'base_dashboard.html' %}
 {% load formato_moneda %}
 
-{% block title %}Mi Panel — NovaTech{% endblock %}
-{% block header_title %}Mi Panel de Cliente{% endblock %}
+{% block title %}{{ t.dash_cli_title }}{% endblock %}
+{% block header_title %}{{ t.dash_cli_header }}{% endblock %}
 
 {% block content %}
+<!-- Banner Cliente (Cian / Violeta) -->
+<div class="bg-gradient-to-r from-cyan-600 via-violet-600 to-indigo-600 text-white rounded-2xl p-6 mb-6 shadow-lg shadow-violet-600/15">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-xs font-semibold mb-2">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> {{ t.rol_badge_cliente }}
+            </span>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight">{{ request.user.get_full_name|default:request.user.username }}</h2>
+            <p class="text-xs sm:text-sm text-cyan-100 mt-1">{{ t.cli_banner_sub }}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{% url 'core:productos' %}" data-no-pjax class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-semibold transition-colors">
+                <i data-lucide="laptop" class="w-3.5 h-3.5"></i> {{ t.side_explorar_productos }}
+            </a>
+            <a href="{% url 'core:servicios' %}" data-no-pjax class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-semibold transition-colors">
+                <i data-lucide="wrench" class="w-3.5 h-3.5"></i> {{ t.side_solicitar_servicios }}
+            </a>
+            <a href="{% url 'usuarios:mi_perfil' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-violet-700 hover:bg-violet-50 text-xs font-bold shadow-sm transition-colors">
+                <i data-lucide="user-circle" class="w-3.5 h-3.5"></i> {{ t.side_mi_perfil }}
+            </a>
+        </div>
+    </div>
+</div>
+
 <!-- Resumen del Cliente -->
 <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
-    <div class="nt-card-hover bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 block mb-2">Compras Realizadas</span>
-        <div class="font-mono-kpi text-2xl font-bold text-slate-900">{{ total_compras }}</div>
+    <div class="nt-card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 border-t-4 border-t-cyan-500 p-5 shadow-sm">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2">{{ t.dash_cli_compras }}</span>
+        <div class="font-mono-kpi text-2xl font-bold text-slate-900 dark:text-slate-100">{{ total_compras }}</div>
     </div>
 
-    <div class="nt-card-hover bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 block mb-2">Pedidos en Curso</span>
-        <div class="font-mono-kpi text-2xl font-bold text-blue-600">{{ pedidos_activos }}</div>
+    <div class="nt-card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 border-t-4 border-t-violet-500 p-5 shadow-sm">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2">{{ t.dash_cli_curso }}</span>
+        <div class="font-mono-kpi text-2xl font-bold text-violet-600 dark:text-violet-400">{{ pedidos_activos }}</div>
     </div>
 
-    <div class="nt-card-hover bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center justify-between gap-3">
+    <div class="nt-card-hover bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 border-t-4 border-t-emerald-500 p-5 shadow-sm flex items-center justify-between gap-3">
         <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 block mb-2">Total Invertido</span>
-            <div class="font-mono-kpi text-2xl font-bold text-emerald-600">{{ total_gastado|cop }}</div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2">{{ t.dash_cli_invertido }}</span>
+            <div class="font-mono-kpi text-2xl font-bold text-emerald-600 dark:text-emerald-400">{{ total_gastado|cop }}</div>
         </div>
-        <a href="{% url 'core:productos' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm shadow-blue-600/20 transition-all shrink-0">
-            <i data-lucide="shopping-cart" class="w-4 h-4"></i> Seguir comprando
+        <a href="{% url 'core:productos' %}" data-no-pjax class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-white text-xs font-semibold shadow-sm shadow-violet-600/20 transition-all shrink-0">
+            <i data-lucide="shopping-cart" class="w-4 h-4"></i> {{ t.dash_cli_seguir }}
         </a>
     </div>
 </div>
 
+{% if ultimo_pedido %}
+<!-- Seguimiento Visual del Último Pedido -->
+<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+        <div>
+            <h2 class="font-display text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                <i data-lucide="truck" class="w-4 h-4 text-cyan-600 dark:text-cyan-400"></i>
+                {{ t.cli_tracking_titulo }} <span class="font-mono-kpi text-violet-600 dark:text-violet-400">#{{ ultimo_pedido.id }}</span>
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center flex-wrap gap-2">
+                <span>{{ ultimo_pedido.fecha_pedido|date:"d/m/Y H:i" }} • {{ ultimo_pedido.total|cop }}</span>
+                {% if ultimo_pedido.referencia_pago %}
+                    <span class="font-mono-kpi font-semibold text-slate-700 dark:text-slate-200">• {{ ultimo_pedido.referencia_pago }}</span>
+                {% endif %}
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold {% if ultimo_pedido.estado_pago == 'pendiente_verificacion' %}bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800{% else %}bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800{% endif %}">
+                    {{ ultimo_pedido.get_metodo_pago_display }} • {% if ultimo_pedido.estado_pago == 'pendiente_verificacion' %}{{ t.pago_est_pendiente }}{% else %}{{ t.pago_est_aprobado }}{% endif %}
+                </span>
+            </p>
+        </div>
+        <button type="button" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-violet-200 dark:border-violet-800 bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 text-xs font-semibold hover:bg-violet-100 dark:hover:bg-violet-900 transition-colors" data-modal-open="modalCliPedido{{ ultimo_pedido.id }}">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i> {{ t.lbl_detalle }}
+        </button>
+    </div>
+
+    {% if ultimo_pedido.estado == 'cancelado' %}
+        <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2">
+            <i data-lucide="x-circle" class="w-4 h-4 shrink-0"></i>
+            <span>{{ t.cli_progreso_cancelado }}</span>
+        </div>
+    {% else %}
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 items-center">
+            <!-- Paso 1: Pendiente -->
+            <div class="flex flex-col items-center text-center">
+                <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold bg-gradient-to-r from-cyan-600 to-violet-600 text-white shadow-sm">
+                    <i data-lucide="clock" class="w-4 h-4"></i>
+                </div>
+                <span class="text-xs font-semibold text-slate-900 dark:text-slate-100 mt-2">{{ t.cli_paso_pendiente }}</span>
+                <div class="w-full h-1.5 rounded-full mt-2 bg-gradient-to-r from-cyan-500 to-violet-500"></div>
+            </div>
+
+            <!-- Paso 2: En proceso -->
+            <div class="flex flex-col items-center text-center">
+                <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold {% if ultimo_pedido.estado == 'en_proceso' or ultimo_pedido.estado == 'entregado' %}bg-gradient-to-r from-cyan-600 to-violet-600 text-white shadow-sm{% else %}bg-slate-100 dark:bg-slate-800 text-slate-400 border border-slate-200 dark:border-slate-700{% endif %}">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                </div>
+                <span class="text-xs font-semibold mt-2 {% if ultimo_pedido.estado == 'en_proceso' or ultimo_pedido.estado == 'entregado' %}text-slate-900 dark:text-slate-100{% else %}text-slate-400 dark:text-slate-500{% endif %}">{{ t.cli_paso_proceso }}</span>
+                <div class="w-full h-1.5 rounded-full mt-2 {% if ultimo_pedido.estado == 'en_proceso' or ultimo_pedido.estado == 'entregado' %}bg-gradient-to-r from-cyan-500 to-violet-500{% else %}bg-slate-200 dark:bg-slate-800{% endif %}"></div>
+            </div>
+
+            <!-- Paso 3: Entregado -->
+            <div class="flex flex-col items-center text-center">
+                <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold {% if ultimo_pedido.estado == 'entregado' %}bg-emerald-500 text-white shadow-sm{% else %}bg-slate-100 dark:bg-slate-800 text-slate-400 border border-slate-200 dark:border-slate-700{% endif %}">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                </div>
+                <span class="text-xs font-semibold mt-2 {% if ultimo_pedido.estado == 'entregado' %}text-emerald-600 dark:text-emerald-400{% else %}text-slate-400 dark:text-slate-500{% endif %}">{{ t.cli_paso_entregado }}</span>
+                <div class="w-full h-1.5 rounded-full mt-2 {% if ultimo_pedido.estado == 'entregado' %}bg-emerald-500{% else %}bg-slate-200 dark:bg-slate-800{% endif %}"></div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endif %}
+
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
     <!-- Editar Perfil Personal -->
-    <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm h-fit">
-        <h2 class="font-display text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
-            <i data-lucide="user-cog" class="w-4 h-4 text-blue-600"></i> Mis Datos de Contacto
-        </h2>
+    <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm h-fit">
+        <div class="flex items-center justify-between gap-2 mb-4">
+            <h2 class="font-display text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                <i data-lucide="user-cog" class="w-4 h-4 text-blue-600 dark:text-cyan-400"></i> {{ t.dash_cli_datos }}
+            </h2>
+            <a href="{% url 'usuarios:mi_perfil' %}" class="text-xs font-semibold text-blue-600 dark:text-cyan-400 hover:underline shrink-0">
+                {{ t.perfil_editar_completo }}
+            </a>
+        </div>
         <form method="post" action="{% url 'ventas:actualizar_perfil_cliente' %}" class="space-y-4">
             {% csrf_token %}
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre completo</label>
-                <input type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-500 text-xs" value="{{ request.user.get_full_name|default:request.user.username }}" disabled>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{{ t.contact_lbl_nombre }}</label>
+                <input type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs" value="{{ request.user.get_full_name|default:request.user.username }}" disabled>
             </div>
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Correo electrónico</label>
-                <input type="email" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-500 text-xs" value="{{ request.user.email }}" disabled>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">{{ t.contact_lbl_correo }}</label>
+                <input type="email" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs" value="{{ request.user.email }}" disabled>
             </div>
             <div>
-                <label for="perfil_telefono" class="block text-xs font-semibold text-slate-700 mb-1">Teléfono <span class="text-rose-500">*</span></label>
-                <input type="text" class="nt-input w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-mono-kpi" id="perfil_telefono" name="telefono" value="{{ request.user.telefono }}" minlength="7" maxlength="12" required>
+                <label for="perfil_telefono" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{{ t.reg_lbl_telefono }} <span class="text-rose-500">*</span></label>
+                <input type="text" class="nt-input w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 text-sm font-mono-kpi" id="perfil_telefono" name="telefono" value="{{ request.user.telefono }}" minlength="7" maxlength="12" required>
             </div>
             <div>
-                <label for="perfil_direccion" class="block text-xs font-semibold text-slate-700 mb-1">Dirección de entrega <span class="text-rose-500">*</span></label>
-                <input type="text" class="nt-input w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" id="perfil_direccion" name="direccion" value="{{ request.user.direccion }}" minlength="5" maxlength="50" required>
+                <label for="perfil_direccion" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{{ t.cart_direccion }} <span class="text-rose-500">*</span></label>
+                <input type="text" class="nt-input w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 text-sm" id="perfil_direccion" name="direccion" value="{{ request.user.direccion }}" minlength="5" maxlength="50" required>
             </div>
             <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm shadow-blue-600/20 transition-all">
-                <i data-lucide="check" class="w-4 h-4"></i> Actualizar Perfil
+                <i data-lucide="check" class="w-4 h-4"></i> {{ t.dash_cli_actualizar }}
             </button>
         </form>
     </div>
 
     <!-- Historial de Pedidos -->
-    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-        <h2 class="font-display text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
-            <i data-lucide="shopping-bag" class="w-4 h-4 text-blue-600"></i> Historial de Mis Pedidos
+    <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+        <h2 class="font-display text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2 mb-4">
+            <i data-lucide="shopping-bag" class="w-4 h-4 text-blue-600 dark:text-cyan-400"></i> {{ t.dash_cli_historial }}
         </h2>
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50/70">
-                        <th class="py-3 px-3 rounded-tl-xl">Orden</th>
-                        <th class="py-3 px-3">Fecha</th>
-                        <th class="py-3 px-3">Dirección</th>
-                        <th class="py-3 px-3">Estado</th>
-                        <th class="py-3 px-3 text-right">Total</th>
-                        <th class="py-3 px-3 text-right rounded-tr-xl">Detalle</th>
+                    <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/70">
+                        <th class="py-3 px-3 rounded-tl-xl">{{ t.lbl_orden }}</th>
+                        <th class="py-3 px-3">{{ t.lbl_fecha }}</th>
+                        <th class="py-3 px-3">{{ t.cart_direccion }}</th>
+                        <th class="py-3 px-3">{{ t.lbl_estado }}</th>
+                        <th class="py-3 px-3 text-right">{{ t.cart_total }}</th>
+                        <th class="py-3 px-3 text-right rounded-tr-xl">{{ t.lbl_detalle }}</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 text-sm">
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
                     {% for ped in pedidos %}
-                        <tr class="hover:bg-slate-50/80 transition-colors">
-                            <td class="py-3 px-3 font-mono-kpi font-bold text-slate-900">#{{ ped.id }}</td>
-                            <td class="py-3 px-3 text-xs font-mono-kpi text-slate-500">{{ ped.fecha_pedido|date:"d/m/Y H:i" }}</td>
-                            <td class="py-3 px-3 text-xs text-slate-600">{{ ped.direccion_entrega|truncatechars:35 }}</td>
+                        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/60 transition-colors">
+                            <td class="py-3 px-3 font-mono-kpi font-bold text-slate-900 dark:text-slate-100">#{{ ped.id }}</td>
+                            <td class="py-3 px-3 text-xs font-mono-kpi text-slate-500 dark:text-slate-400">{{ ped.fecha_pedido|date:"d/m/Y H:i" }}</td>
+                            <td class="py-3 px-3 text-xs text-slate-600 dark:text-slate-300">{{ ped.direccion_entrega|truncatechars:35 }}</td>
                             <td class="py-3 px-3">
                                 {% if ped.estado == 'entregado' %}
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Entregado</span>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">{{ t.est_entregado }}</span>
                                 {% elif ped.estado == 'en_proceso' %}
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200">En proceso</span>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800">{{ t.est_en_proceso }}</span>
                                 {% elif ped.estado == 'cancelado' %}
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">Cancelado</span>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">{{ t.est_cancelado }}</span>
                                 {% else %}
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">Pendiente</span>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">{{ t.est_pendiente }}</span>
                                 {% endif %}
                             </td>
-                            <td class="py-3 px-3 text-right font-mono-kpi font-semibold text-blue-600">{{ ped.total|cop }}</td>
+                            <td class="py-3 px-3 text-right font-mono-kpi font-semibold text-blue-600 dark:text-cyan-400">{{ ped.total|cop }}</td>
                             <td class="py-3 px-3 text-right">
-                                <button type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-blue-500 text-slate-700 hover:text-blue-600 text-xs font-semibold transition-colors" data-modal-open="modalCliPedido{{ ped.id }}">
-                                    <i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver
+                                <button type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-cyan-400 text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-cyan-400 text-xs font-semibold transition-colors" data-modal-open="modalCliPedido{{ ped.id }}">
+                                    <i data-lucide="eye" class="w-3.5 h-3.5"></i> {{ t.lbl_ver }}
                                 </button>
                             </td>
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="6" class="py-8 text-center text-sm text-slate-500">
-                                Aún no has registrado compras. <a href="{% url 'core:productos' %}" class="text-blue-600 font-semibold hover:underline">Explora nuestros productos</a>.
+                            <td colspan="6" class="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+                                {{ t.dash_cli_vacio }} <a href="{% url 'core:productos' %}" class="text-blue-600 dark:text-cyan-400 font-semibold hover:underline">{{ t.dash_cli_explora }}</a>.
                             </td>
                         </tr>
                     {% endfor %}
@@ -114,45 +205,54 @@
 
 {% for ped in pedidos %}
 <div id="modalCliPedido{{ ped.id }}" class="nt-modal hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h5 class="font-display font-bold text-slate-900">Resumen del Pedido #{{ ped.id }}</h5>
-            <button type="button" data-modal-close class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <h5 class="font-display font-bold text-slate-900 dark:text-slate-100">{{ t.dash_cli_resumen }} #{{ ped.id }}</h5>
+            <button type="button" data-modal-close class="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
         </div>
         <div class="p-6">
-            <div class="mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-xs space-y-1">
-                <div><strong>Dirección de entrega:</strong> {{ ped.direccion_entrega }}</div>
+            <div class="mb-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-xs space-y-1 text-slate-700 dark:text-slate-300">
+                <div><strong>{{ t.cart_direccion }}:</strong> {{ ped.direccion_entrega }}</div>
+                <div class="flex items-center flex-wrap gap-2">
+                    <span><strong>{{ t.lbl_pago }}:</strong> {{ ped.get_metodo_pago_display }}</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold {% if ped.estado_pago == 'pendiente_verificacion' %}bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800{% else %}bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800{% endif %}">
+                        {% if ped.estado_pago == 'pendiente_verificacion' %}{{ t.pago_est_pendiente }}{% else %}{{ t.pago_est_aprobado }}{% endif %}
+                    </span>
+                </div>
+                {% if ped.referencia_pago %}
+                    <div><strong>{{ t.lbl_referencia_pago }}:</strong> <span class="font-mono-kpi font-bold text-blue-600 dark:text-cyan-400">{{ ped.referencia_pago }}</span></div>
+                {% endif %}
                 {% if ped.observaciones %}
-                    <div><strong>Observaciones:</strong> {{ ped.observaciones }}</div>
+                    <div><strong>{{ t.lbl_obs }}:</strong> {{ ped.observaciones }}</div>
                 {% endif %}
             </div>
-            <table class="w-full text-left border-collapse text-xs border border-slate-200 rounded-xl overflow-hidden">
-                <thead class="bg-slate-50 text-slate-600">
+            <table class="w-full text-left border-collapse text-xs border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                <thead class="bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                     <tr>
-                        <th class="py-2.5 px-3 border-b border-slate-200">Ítem</th>
-                        <th class="py-2.5 px-3 border-b border-slate-200">Tipo</th>
-                        <th class="py-2.5 px-3 border-b border-slate-200 text-center">Cant.</th>
-                        <th class="py-2.5 px-3 border-b border-slate-200 text-right">Precio Unit.</th>
-                        <th class="py-2.5 px-3 border-b border-slate-200 text-right">Subtotal</th>
+                        <th class="py-2.5 px-3 border-b border-slate-200 dark:border-slate-700">{{ t.lbl_item }}</th>
+                        <th class="py-2.5 px-3 border-b border-slate-200 dark:border-slate-700">{{ t.lbl_tipo }}</th>
+                        <th class="py-2.5 px-3 border-b border-slate-200 dark:border-slate-700 text-center">{{ t.lbl_cant }}</th>
+                        <th class="py-2.5 px-3 border-b border-slate-200 dark:border-slate-700 text-right">{{ t.lbl_precio_unit }}</th>
+                        <th class="py-2.5 px-3 border-b border-slate-200 dark:border-slate-700 text-right">{{ t.cart_subtotal }}</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                     {% for det in ped.detalles.all %}
                         <tr>
-                            <td class="py-2.5 px-3 font-medium text-slate-900">{{ det.nombre_item_snapshot }}</td>
-                            <td class="py-2.5 px-3 text-slate-500">{{ det.get_tipo_item_display }}</td>
+                            <td class="py-2.5 px-3 font-medium text-slate-900 dark:text-slate-100">{{ det.nombre_item_snapshot }}</td>
+                            <td class="py-2.5 px-3 text-slate-500 dark:text-slate-400">{{ det.get_tipo_item_display }}</td>
                             <td class="py-2.5 px-3 text-center font-mono-kpi">{{ det.cantidad }}</td>
                             <td class="py-2.5 px-3 text-right font-mono-kpi">{{ det.precio_unitario|cop }}</td>
-                            <td class="py-2.5 px-3 text-right font-mono-kpi font-semibold text-slate-900">{{ det.subtotal|cop }}</td>
+                            <td class="py-2.5 px-3 text-right font-mono-kpi font-semibold text-slate-900 dark:text-slate-100">{{ det.subtotal|cop }}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
-                <tfoot class="bg-slate-50 border-t border-slate-200">
+                <tfoot class="bg-slate-50 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700">
                     <tr>
-                        <th colspan="4" class="py-2.5 px-3 text-right text-slate-700">Total</th>
-                        <th class="py-2.5 px-3 text-right font-mono-kpi text-sm text-blue-600">{{ ped.total|cop }}</th>
+                        <th colspan="4" class="py-2.5 px-3 text-right text-slate-700 dark:text-slate-300">{{ t.cart_total }}</th>
+                        <th class="py-2.5 px-3 text-right font-mono-kpi text-sm text-blue-600 dark:text-cyan-400">{{ ped.total|cop }}</th>
                     </tr>
                 </tfoot>
             </table>

@@ -1,5 +1,6 @@
 import json
 import re
+from pathlib import Path
 
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
@@ -11,9 +12,15 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
+from PIL import Image, UnidentifiedImageError
+
+from core.i18n import SESSION_KEY_IDIOMA, obtener_idioma, traducir
 
 from .decorators import aplicar_cabeceras_no_cache, obtener_url_dashboard, rol_requerido
 from .models import Usuario
+
+EXTENSIONES_AVATAR_PERMITIDAS = {'.jpg', '.jpeg', '.png', '.webp'}
+TAMANO_MAX_AVATAR_BYTES = 2 * 1024 * 1024  # 2 MB
 
 REGEX_SOLO_LETRAS = re.compile(r'^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]{2,30}$')
 REGEX_USERNAME = re.compile(r'^[A-Za-z0-9_]{5,20}$')
@@ -95,13 +102,51 @@ def _validar_registro_backend(post_data):
     return datos, errores, password
 
 
+def _validar_avatar_subido(archivo, idioma='es'):
+    """Valida extensión, peso máximo (2 MB) e integridad real del avatar con Pillow."""
+    if not archivo:
+        return None
+
+    extension = Path(archivo.name).suffix.lower()
+    if extension not in EXTENSIONES_AVATAR_PERMITIDAS:
+        return traducir('avatar_err_formato', idioma)
+
+    if archivo.size > TAMANO_MAX_AVATAR_BYTES:
+        return traducir('avatar_err_peso', idioma)
+
+    try:
+        imagen = Image.open(archivo)
+        imagen.verify()
+        archivo.seek(0)
+    except (UnidentifiedImageError, OSError, ValueError):
+        return traducir('avatar_err_invalido', idioma)
+
+    return None
+
+
+def _eliminar_archivo_avatar(usuario):
+    """Elimina de forma segura el archivo físico del avatar actual si existe."""
+    if usuario and getattr(usuario, 'avatar', None):
+        try:
+            usuario.avatar.delete(save=False)
+        except OSError:
+            pass
+
+
 def registro_view(request):
     """Registro público de nuevos clientes con validación espejo en backend."""
     if request.user.is_authenticated:
         return redirect(obtener_url_dashboard(request.user))
 
     if request.method == 'POST':
+        idioma = obtener_idioma(request)
         datos, errores, password = _validar_registro_backend(request.POST)
+        archivo_avatar = request.FILES.get('avatar')
+        if archivo_avatar:
+            err_avatar = _validar_avatar_subido(archivo_avatar, idioma)
+            if err_avatar:
+                errores['avatar'] = err_avatar
+
         if errores:
             messages.error(request, 'Por favor corrige los campos marcados antes de continuar.')
             return render(
@@ -123,6 +168,8 @@ def registro_view(request):
             acepto_datos=True,
             is_active=True,
         )
+        if archivo_avatar:
+            usuario.avatar = archivo_avatar
         usuario.set_password(password)
         usuario.save()
 
@@ -300,14 +347,16 @@ def login_view(request):
 
 def logout_view(request):
     """Cierra la sesión activa del usuario, invalida caché y muestra notificación segura."""
+    idioma = obtener_idioma(request)
     if request.user.is_authenticated:
         logout(request)
+        request.session[SESSION_KEY_IDIOMA] = idioma
         messages.success(
             request,
-            'Sesión cerrada correctamente. Tu sesión se ha finalizado de forma segura.',
+            traducir('msg_logout_ok', idioma),
         )
     else:
-        messages.info(request, 'Tu sesión ya ha sido cerrada.')
+        messages.info(request, traducir('msg_logout_ya_cerrada', idioma))
     return aplicar_cabeceras_no_cache(redirect('usuarios:login'))
 
 
@@ -551,3 +600,86 @@ def gestion_usuario_eliminar(request, pk):
     else:
         messages.success(request, f'Usuario "{nombre_usuario}" eliminado correctamente.')
     return redirect('usuarios:gestion_lista')
+
+
+@rol_requerido(Usuario.ROL_ADMIN, Usuario.ROL_EMPLEADO, Usuario.ROL_CLIENTE)
+def mi_perfil_view(request):
+    """Vista unificada de perfil para cualquier rol con edición de datos y foto avatar."""
+    usuario = request.user
+    idioma = obtener_idioma(request)
+    dashboard_url = obtener_url_dashboard(usuario)
+
+    if request.method == 'POST':
+        if request.POST.get('accion') == 'eliminar_avatar':
+            _eliminar_archivo_avatar(usuario)
+            usuario.avatar = None
+            usuario.save(update_fields=['avatar'])
+            messages.success(request, traducir('msg_avatar_eliminado', idioma))
+            return redirect('usuarios:mi_perfil')
+
+        datos = {
+            'first_name': (request.POST.get('first_name') or '').strip(),
+            'last_name': (request.POST.get('last_name') or '').strip(),
+            'telefono': (request.POST.get('telefono') or '').strip(),
+            'direccion': (request.POST.get('direccion') or '').strip(),
+        }
+        errores = {}
+
+        if not (2 <= len(datos['first_name']) <= 30) or not REGEX_SOLO_LETRAS.match(datos['first_name']):
+            errores['first_name'] = 'Los nombres deben tener entre 2 y 30 letras y no pueden estar vacíos.'
+
+        if not (2 <= len(datos['last_name']) <= 30) or not REGEX_SOLO_LETRAS.match(datos['last_name']):
+            errores['last_name'] = 'Los apellidos deben tener entre 2 y 30 letras y no pueden estar vacíos.'
+
+        if not (7 <= len(datos['telefono']) <= 12) or not REGEX_TELEFONO.match(datos['telefono']):
+            errores['telefono'] = 'El teléfono debe contener entre 7 y 12 dígitos numéricos.'
+
+        if not (5 <= len(datos['direccion']) <= 50):
+            errores['direccion'] = 'La dirección debe tener entre 5 y 50 caracteres.'
+
+        archivo_avatar = request.FILES.get('avatar')
+        if archivo_avatar:
+            err_avatar = _validar_avatar_subido(archivo_avatar, idioma)
+            if err_avatar:
+                errores['avatar'] = err_avatar
+
+        if errores:
+            messages.error(request, traducir('msg_perfil_errores', idioma))
+            return render(
+                request,
+                'usuarios/mi_perfil.html',
+                {
+                    'datos': datos,
+                    'errores': errores,
+                    'dashboard_url': dashboard_url,
+                },
+                status=400,
+            )
+
+        usuario.first_name = datos['first_name']
+        usuario.last_name = datos['last_name']
+        usuario.telefono = datos['telefono']
+        usuario.direccion = datos['direccion']
+        if archivo_avatar:
+            _eliminar_archivo_avatar(usuario)
+            usuario.avatar = archivo_avatar
+        usuario.save()
+
+        messages.success(request, traducir('msg_perfil_ok', idioma))
+        return redirect('usuarios:mi_perfil')
+
+    datos_iniciales = {
+        'first_name': usuario.first_name,
+        'last_name': usuario.last_name,
+        'telefono': usuario.telefono,
+        'direccion': usuario.direccion,
+    }
+    return render(
+        request,
+        'usuarios/mi_perfil.html',
+        {
+            'datos': datos_iniciales,
+            'errores': {},
+            'dashboard_url': dashboard_url,
+        },
+    )

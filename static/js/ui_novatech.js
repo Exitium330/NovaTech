@@ -4,7 +4,51 @@ window.ntRefreshIcons = () => {
     }
 };
 
+window.ntCargarI18n = () => {
+    const el = document.getElementById('nt-i18n-js');
+    if (el) {
+        try {
+            window.NT_I18N = JSON.parse(el.textContent || '{}');
+            return;
+        } catch (_err) {
+            window.NT_I18N = {};
+            return;
+        }
+    }
+    window.NT_I18N = window.NT_I18N || {};
+};
+
+window.ntT = (clave, fallback = '') => {
+    const dict = window.NT_I18N || {};
+    return Object.prototype.hasOwnProperty.call(dict, clave) && dict[clave] ? dict[clave] : fallback;
+};
+
+window.ntAplicarI18n = () => {
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const clave = el.getAttribute('data-i18n');
+        const txt = window.ntT(clave, '');
+        if (txt) el.textContent = txt;
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const clave = el.getAttribute('data-i18n-placeholder');
+        const txt = window.ntT(clave, '');
+        if (txt) el.setAttribute('placeholder', txt);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+        const clave = el.getAttribute('data-i18n-title');
+        const txt = window.ntT(clave, '');
+        if (txt) el.setAttribute('title', txt);
+    });
+    document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+        const clave = el.getAttribute('data-i18n-aria-label');
+        const txt = window.ntT(clave, '');
+        if (txt) el.setAttribute('aria-label', txt);
+    });
+};
+
 window.ntEmitPageLoaded = () => {
+    window.ntCargarI18n();
+    window.ntAplicarI18n();
     window.ntRefreshIcons();
     document.dispatchEvent(new CustomEvent('nt:page-loaded'));
 };
@@ -19,6 +63,35 @@ document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.classList.remove('nt-preload');
     let sliderIntervaloActivo = null;
     let navegacionAbortController = null;
+
+    function esModoOscuro() {
+        return document.documentElement.classList.contains('dark');
+    }
+
+    function actualizarBotonesTema() {
+        const oscuro = esModoOscuro();
+        const etiqueta = oscuro
+            ? window.ntT('theme_toggle_light', 'Cambiar a modo claro')
+            : window.ntT('theme_toggle_dark', 'Cambiar a modo oscuro');
+        document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+            btn.setAttribute('aria-pressed', oscuro ? 'true' : 'false');
+            btn.setAttribute('aria-label', etiqueta);
+            btn.setAttribute('title', etiqueta);
+        });
+    }
+
+    function alternarTema() {
+        const seraOscuro = !esModoOscuro();
+        document.documentElement.classList.toggle('dark', seraOscuro);
+        try {
+            localStorage.setItem('novatech_theme', seraOscuro ? 'dark' : 'light');
+        } catch (_err) {
+            // Ignorar si almacenamiento está restringido
+        }
+        actualizarBotonesTema();
+        window.ntRefreshIcons();
+        document.dispatchEvent(new CustomEvent('nt:theme-changed', { detail: { dark: seraOscuro } }));
+    }
 
     function inicializarToasts() {
         document.querySelectorAll('.novatech-toast').forEach((toastEl) => {
@@ -125,6 +198,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function inicializarChartsDashboard() {
         if (typeof window.Chart === 'undefined') return;
+        const dark = esModoOscuro();
+        const textoLeyenda = dark ? '#CBD5E1' : '#334155';
+        const textoEjes = dark ? '#94A3B8' : '#475569';
+        const colorGrilla = dark ? '#1E293B' : '#F1F5F9';
+        const bordeDona = dark ? '#0F172A' : '#FFFFFF';
 
         const estadosRaw = document.getElementById('datos-chart-estados');
         const ctxEstados = document.getElementById('chartEstados');
@@ -140,7 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         data: datosEstados.values,
                         backgroundColor: ['#F59E0B', '#06B6D4', '#10B981', '#EF4444'],
                         borderWidth: 2,
-                        borderColor: '#FFFFFF',
+                        borderColor: bordeDona,
                     }],
                 },
                 options: {
@@ -148,7 +226,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     maintainAspectRatio: false,
                     cutout: '65%',
                     plugins: {
-                        legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16 } },
+                        legend: {
+                            position: 'bottom',
+                            labels: { usePointStyle: true, padding: 16, color: textoLeyenda },
+                        },
                     },
                 },
             });
@@ -165,7 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 data: {
                     labels: datosTop.labels,
                     datasets: [{
-                        label: 'Unidades vendidas',
+                        label: window.ntT('chart_unidades_vendidas', 'Unidades vendidas'),
                         data: datosTop.values,
                         backgroundColor: '#2563EB',
                         borderRadius: 8,
@@ -175,8 +256,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     responsive: true,
                     maintainAspectRatio: false,
                     scales: {
-                        x: { grid: { display: false } },
-                        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#F1F5F9' } },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: textoEjes },
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: { precision: 0, color: textoEjes },
+                            grid: { color: colorGrilla },
+                        },
                     },
                     plugins: {
                         legend: { display: false },
@@ -185,6 +273,45 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
     }
+
+    // Delegación global: Dark Mode y Selector ES / EN compatible con PJAX
+    document.addEventListener('click', async (event) => {
+        const themeBtn = event.target.closest('[data-theme-toggle]');
+        if (themeBtn) {
+            event.preventDefault();
+            alternarTema();
+            return;
+        }
+
+        const langBtn = event.target.closest('[data-lang-switch]');
+        if (!langBtn) return;
+        const nuevoIdioma = (langBtn.getAttribute('data-lang-switch') || '').toLowerCase();
+        if (!nuevoIdioma) return;
+        event.preventDefault();
+        if ((document.documentElement.lang || 'es').toLowerCase() === nuevoIdioma) {
+            return;
+        }
+        try {
+            const resp = await fetch(`/cambiar-idioma/?idioma=${encodeURIComponent(nuevoIdioma)}`, {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json' },
+            });
+            if (resp.ok) {
+                window.location.reload();
+                return;
+            }
+        } catch (_err) {
+            // Respaldo con navegación tradicional si falla fetch
+        }
+        if (langBtn.href) {
+            window.location.href = langBtn.href;
+        }
+    });
+
+    document.addEventListener('nt:theme-changed', () => {
+        inicializarChartsDashboard();
+    });
 
     // Delegación global de alertas y toasts
     document.addEventListener('click', (event) => {
@@ -348,6 +475,10 @@ document.addEventListener('DOMContentLoaded', () => {
             contenedorActual.classList.remove('nt-fade-in');
             void contenedorActual.offsetWidth;
             contenedorActual.classList.add('nt-fade-in');
+            contenedorActual.addEventListener('animationend', () => {
+                contenedorActual.classList.remove('nt-fade-in');
+            }, { once: true });
+            setTimeout(() => contenedorActual.classList.remove('nt-fade-in'), 220);
 
             // Sincronizar navegación activa y título
             const navActual = document.getElementById('nt-primary-nav');
@@ -415,7 +546,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (destino.origin !== window.location.origin) return;
-        if (destino.pathname.startsWith('/media/') || destino.pathname.startsWith('/static/')) return;
+        if (destino.pathname.startsWith('/media/') || destino.pathname.startsWith('/static/') || destino.pathname.startsWith('/cambiar-idioma')) return;
         if (
             destino.pathname.startsWith('/usuarios/login') ||
             destino.pathname.startsWith('/usuarios/registro') ||
@@ -433,6 +564,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.addEventListener('nt:page-loaded', () => {
+        actualizarBotonesTema();
         inicializarToasts();
         inicializarHeroSlider();
         inicializarFormContacto();

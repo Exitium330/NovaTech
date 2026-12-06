@@ -1,17 +1,34 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="es" class="nt-preload">
+<html lang="{{ idioma|default:'es' }}" class="nt-preload">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}NovaTech — Tecnología y Soporte Especializado{% endblock %}</title>
+    <title>{% block title %}{{ t.site_title_default }}{% endblock %}</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('novatech_theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (_e) { }
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        rel="stylesheet">
     <script src="{% static 'js/tailwindcss.js' %}"></script>
     <script>
         if (typeof tailwind !== 'undefined') {
             tailwind.config = {
+                darkMode: 'class',
                 theme: {
                     extend: {
                         fontFamily: {
@@ -31,168 +48,225 @@
         requestAnimationFrame(() => document.documentElement.classList.remove('nt-preload'));
         setTimeout(() => document.documentElement.classList.remove('nt-preload'), 160);
     </script>
-    <noscript><style>html.nt-preload body { opacity: 1 !important; }</style></noscript>
+    <noscript>
+        <style>
+            html.nt-preload body {
+                opacity: 1 !important;
+            }
+        </style>
+    </noscript>
     <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
-    <link href="{% static 'css/animaciones.css' %}" rel="stylesheet">
+    <link href="{% static 'css/animaciones.css' %}?v=8.1" rel="stylesheet">
     {% block extra_css %}{% endblock %}
 </head>
-<body data-layout="public" class="bg-slate-50 text-slate-900 flex flex-col min-h-screen antialiased">
+
+<body data-layout="public"
+    class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col min-h-screen antialiased">
     <div id="nt-nav-bar" class="opacity-0 pointer-events-none"></div>
     <!-- Navbar Glassmorphism Sticky -->
-    <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+    <header
+        class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
                 <!-- Logotipo SVG Oficial NovaTech -->
                 <a href="{% url 'core:inicio' %}" class="flex items-center gap-2.5 group">
-                    <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="transition-transform duration-200 group-hover:scale-105">
-                        <rect width="40" height="40" rx="10" fill="#2563EB"/>
-                        <path d="M11 28V12L21 24V12" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M25 14H31M28 14V28" stroke="#06B6D4" stroke-width="3.2" stroke-linecap="round"/>
+                    <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"
+                        class="transition-transform duration-200 group-hover:scale-105">
+                        <rect width="40" height="40" rx="10" fill="#2563EB" />
+                        <path d="M11 28V12L21 24V12" stroke="white" stroke-width="3.2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <path d="M25 14H31M28 14V28" stroke="#06B6D4" stroke-width="3.2" stroke-linecap="round" />
                     </svg>
-                    <span class="font-display text-xl font-extrabold tracking-tight text-slate-900">
+                    <span class="font-display text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                         Nova<span class="text-cyan-500">Tech</span>
                     </span>
                 </a>
 
                 <!-- Enlaces Desktop -->
                 <nav id="nt-primary-nav" class="hidden lg:flex items-center gap-1">
-                    <a href="{% url 'core:inicio' %}" class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if request.path == '/' %}bg-blue-50 text-blue-600 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/80{% endif %}">Inicio</a>
-                    <a href="{% url 'core:nosotros' %}" class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/nosotros/' in request.path %}bg-blue-50 text-blue-600 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/80{% endif %}">Quiénes somos</a>
-                    <a href="{% url 'core:productos' %}" class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/productos/' in request.path %}bg-blue-50 text-blue-600 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/80{% endif %}">Productos</a>
-                    <a href="{% url 'core:servicios' %}" class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/servicios/' in request.path %}bg-blue-50 text-blue-600 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/80{% endif %}">Servicios</a>
-                    <a href="{% url 'core:contacto' %}" class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/contacto/' in request.path %}bg-blue-50 text-blue-600 font-semibold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/80{% endif %}">Contáctenos</a>
+                    <a href="{% url 'core:inicio' %}"
+                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if request.path == '/' %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">{{ t.nav_inicio }}</a>
+                    <a href="{% url 'core:nosotros' %}"
+                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/nosotros/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">{{ t.nav_nosotros }}</a>
+                    <a href="{% url 'core:productos' %}"
+                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/productos/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">{{ t.nav_productos }}</a>
+                    <a href="{% url 'core:servicios' %}"
+                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/servicios/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">{{ t.nav_servicios }}</a>
+                    <a href="{% url 'core:contacto' %}"
+                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/contacto/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">{{ t.nav_contacto }}</a>
                 </nav>
 
                 <!-- Acciones Desktop -->
-                <div class="flex items-center gap-2.5">
-                    <button type="button"
-                            id="btn-abrir-carrito"
-                            class="relative inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:text-blue-600 text-sm font-medium shadow-sm transition-all"
-                            title="Ver carrito">
+                <div class="flex items-center gap-2">
+                    <!-- Selector ES | EN -->
+                    <div class="hidden sm:inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5 text-xs font-semibold"
+                        role="group" aria-label="{{ t.lang_selector_label }}">
+                        <a href="{% url 'core:cambiar_idioma' %}?idioma=es" data-no-pjax data-lang-switch="es"
+                            class="px-2 py-1 rounded-lg transition-colors {% if idioma == 'es' %}bg-blue-600 text-white shadow-xs{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white{% endif %}">
+                            ES
+                        </a>
+                        <a href="{% url 'core:cambiar_idioma' %}?idioma=en" data-no-pjax data-lang-switch="en"
+                            class="px-2 py-1 rounded-lg transition-colors {% if idioma == 'en' %}bg-blue-600 text-white shadow-xs{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white{% endif %}">
+                            EN
+                        </a>
+                    </div>
+
+                    <!-- Interruptor Modo Oscuro / Claro -->
+                    <button type="button" data-theme-toggle
+                        class="inline-flex items-center justify-center p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-100 dark:hover:bg-slate-700 shadow-sm transition-colors"
+                        aria-label="{{ t.theme_toggle_dark }}" aria-pressed="false">
+                        <span class="dark:hidden inline-flex"><i data-lucide="moon" class="w-4 h-4"></i></span>
+                        <span class="hidden dark:inline-flex"><i data-lucide="sun" class="w-4 h-4"></i></span>
+                    </button>
+
+                    <button type="button" id="btn-abrir-carrito"
+                        class="relative inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-cyan-500 hover:text-blue-600 dark:hover:text-cyan-400 text-sm font-medium shadow-sm transition-all"
+                        title="{{ t.nav_carrito_title }}">
                         <i data-lucide="shopping-cart" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">Carrito</span>
-                        <span id="carrito-contador" class="font-mono-kpi inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold text-white bg-blue-600 rounded-full">0</span>
+                        <span class="hidden sm:inline">{{ t.nav_carrito }}</span>
+                        <span id="carrito-contador"
+                            class="font-mono-kpi inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold text-white bg-blue-600 rounded-full">0</span>
                     </button>
 
                     <div class="hidden lg:flex items-center gap-2">
                         {% if request.user.is_authenticated %}
-                            {% if request.user.rol == 'admin' %}
-                                <a href="{% url 'ventas:dashboard_admin' %}" data-no-pjax class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all">
-                                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Mi Panel
-                                </a>
-                            {% elif request.user.rol == 'empleado' %}
-                                <a href="{% url 'ventas:dashboard_empleado' %}" data-no-pjax class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all">
-                                    <i data-lucide="clipboard-check" class="w-4 h-4"></i> Mi Panel
-                                </a>
-                            {% else %}
-                                <a href="{% url 'ventas:dashboard_cliente' %}" data-no-pjax class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all">
-                                    <i data-lucide="user-circle" class="w-4 h-4"></i> Mi Panel
-                                </a>
-                            {% endif %}
-                            <form method="post" action="{% url 'usuarios:logout' %}" class="inline">
-                                {% csrf_token %}
-                                <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-semibold transition-colors">
-                                    <i data-lucide="log-out" class="w-4 h-4"></i> Salir
-                                </button>
-                            </form>
+                        <a href="{% if request.user.rol == 'admin' %}{% url 'ventas:dashboard_admin' %}{% elif request.user.rol == 'empleado' %}{% url 'ventas:dashboard_empleado' %}{% else %}{% url 'ventas:dashboard_cliente' %}{% endif %}"
+                            data-no-pjax
+                            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all">
+                            <span
+                                class="w-6 h-6 aspect-square rounded-full overflow-hidden shrink-0 bg-white/20 flex items-center justify-center border border-white/30">
+                                {% if request.user.avatar %}
+                                <img src="{{ request.user.avatar.url }}"
+                                    alt="{{ request.user.get_full_name|default:request.user.username }}"
+                                    class="w-full h-full object-cover object-center">
+                                {% else %}
+                                <span class="font-display text-[10px] font-bold text-white">{{ request.user.iniciales }}</span>
+                                {% endif %}
+                            </span>
+                            {{ t.nav_mi_panel }}
+                        </a>
+                        <form method="post" action="{% url 'usuarios:logout' %}" class="inline">
+                            {% csrf_token %}
+                            <button type="submit"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-sm font-semibold transition-colors">
+                                <i data-lucide="log-out" class="w-4 h-4"></i> {{ t.nav_salir }}
+                            </button>
+                        </form>
                         {% else %}
-                            <a href="{% url 'usuarios:registro' %}" data-no-pjax class="px-4 py-2 rounded-xl border border-slate-200 hover:border-blue-600 text-slate-700 hover:text-blue-600 text-sm font-semibold transition-colors">
-                                Registrarse
-                            </a>
-                            <a href="{% url 'usuarios:login' %}" data-no-pjax class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all">
-                                Ingresar
-                            </a>
+                        <a href="{% url 'usuarios:registro' %}" data-no-pjax
+                            class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-600 dark:hover:border-cyan-400 text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-cyan-400 text-sm font-semibold transition-colors">
+                            {{ t.nav_registrarse }}
+                        </a>
+                        <a href="{% url 'usuarios:login' %}" data-no-pjax
+                            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all">
+                            {{ t.nav_ingresar }}
+                        </a>
                         {% endif %}
                     </div>
 
-                    <button type="button" id="btn-mobile-menu" class="lg:hidden inline-flex items-center justify-center p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100" aria-label="Mostrar menú">
+                    <button type="button" id="btn-mobile-menu"
+                        class="lg:hidden inline-flex items-center justify-center p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        aria-label="{{ t.nav_menu_abrir }}">
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
                 </div>
             </div>
 
             <!-- Menú Móvil -->
-            <div id="mobile-menu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-100 space-y-1">
-                <a href="{% url 'core:inicio' %}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Inicio</a>
-                <a href="{% url 'core:nosotros' %}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Quiénes somos</a>
-                <a href="{% url 'core:productos' %}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Productos</a>
-                <a href="{% url 'core:servicios' %}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Servicios</a>
-                <a href="{% url 'core:contacto' %}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">Contáctenos</a>
+            <div id="mobile-menu"
+                class="hidden lg:hidden pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1">
+                <a href="{% url 'core:inicio' %}"
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">{{ t.nav_inicio }}</a>
+                <a href="{% url 'core:nosotros' %}"
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">{{ t.nav_nosotros }}</a>
+                <a href="{% url 'core:productos' %}"
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">{{ t.nav_productos }}</a>
+                <a href="{% url 'core:servicios' %}"
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">{{ t.nav_servicios }}</a>
+                <a href="{% url 'core:contacto' %}"
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">{{ t.nav_contacto }}</a>
+                <div
+                    class="px-3 py-2 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 mt-1 pt-2">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">{{ t.lang_selector_label }}</span>
+                    <div
+                        class="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5 text-xs font-semibold">
+                        <a href="{% url 'core:cambiar_idioma' %}?idioma=es" data-no-pjax data-lang-switch="es"
+                            class="px-2.5 py-1 rounded-lg {% if idioma == 'es' %}bg-blue-600 text-white{% else %}text-slate-600 dark:text-slate-300{% endif %}">ES</a>
+                        <a href="{% url 'core:cambiar_idioma' %}?idioma=en" data-no-pjax data-lang-switch="en"
+                            class="px-2.5 py-1 rounded-lg {% if idioma == 'en' %}bg-blue-600 text-white{% else %}text-slate-600 dark:text-slate-300{% endif %}">EN</a>
+                    </div>
+                </div>
                 <div class="pt-2 flex flex-col gap-2">
                     {% if request.user.is_authenticated %}
-                        {% if request.user.rol == 'admin' %}
-                            <a href="{% url 'ventas:dashboard_admin' %}" data-no-pjax class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Mi Panel</a>
-                        {% elif request.user.rol == 'empleado' %}
-                            <a href="{% url 'ventas:dashboard_empleado' %}" data-no-pjax class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Mi Panel</a>
-                        {% else %}
-                            <a href="{% url 'ventas:dashboard_cliente' %}" data-no-pjax class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Mi Panel</a>
-                        {% endif %}
-                        <form method="post" action="{% url 'usuarios:logout' %}">
-                            {% csrf_token %}
-                            <button type="submit" class="w-full px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-sm font-semibold">Salir</button>
-                        </form>
+                    {% if request.user.rol == 'admin' %}
+                    <a href="{% url 'ventas:dashboard_admin' %}" data-no-pjax
+                        class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">{{ t.nav_mi_panel }}</a>
+                    {% elif request.user.rol == 'empleado' %}
+                    <a href="{% url 'ventas:dashboard_empleado' %}" data-no-pjax
+                        class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">{{ t.nav_mi_panel }}</a>
                     {% else %}
-                        <a href="{% url 'usuarios:registro' %}" data-no-pjax class="w-full text-center px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold">Registrarse</a>
-                        <a href="{% url 'usuarios:login' %}" data-no-pjax class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">Ingresar</a>
+                    <a href="{% url 'ventas:dashboard_cliente' %}" data-no-pjax
+                        class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">{{ t.nav_mi_panel }}</a>
+                    {% endif %}
+                    <form method="post" action="{% url 'usuarios:logout' %}">
+                        {% csrf_token %}
+                        <button type="submit"
+                            class="w-full px-4 py-2 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-sm font-semibold">{{ t.nav_salir }}</button>
+                    </form>
+                    {% else %}
+                    <a href="{% url 'usuarios:registro' %}" data-no-pjax
+                        class="w-full text-center px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold">{{ t.nav_registrarse }}</a>
+                    <a href="{% url 'usuarios:login' %}" data-no-pjax
+                        class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">{{ t.nav_ingresar }}</a>
                     {% endif %}
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Toasts animados Django -->
-    {% if messages %}
-        <div class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0">
-            {% for message in messages %}
-                <div class="novatech-toast novatech-toast-enter flex items-center justify-between gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium {% if 'success' in message.tags %}bg-emerald-600 text-white border-emerald-500{% elif 'danger' in message.tags or 'error' in message.tags %}bg-rose-600 text-white border-rose-500{% elif 'warning' in message.tags %}bg-amber-500 text-slate-950 border-amber-400{% else %}bg-slate-900 text-white border-slate-700{% endif %}" role="alert">
-                    <div class="flex items-center gap-2.5">
-                        <i data-lucide="{% if 'success' in message.tags %}check-circle-2{% elif 'danger' in message.tags or 'error' in message.tags %}alert-circle{% elif 'warning' in message.tags %}alert-triangle{% else %}bell{% endif %}" class="w-4 h-4 shrink-0"></i>
-                        <span>{{ message }}</span>
-                    </div>
-                    <button type="button" data-dismiss-parent class="opacity-80 hover:opacity-100" aria-label="Cerrar">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            {% endfor %}
-        </div>
-    {% endif %}
-
     <!-- Contenedor dinámico de Toasts JS (Carrito) -->
-    <div id="toast-container-js" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+    <div id="toast-container-js"
+        class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
     <!-- Contenido principal -->
     <main id="nt-main-content" class="flex-1">
         {% if messages %}
-            <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-4 space-y-2">
-                {% for message in messages %}
-                    <div class="novatech-alert flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-sm font-medium {% if 'success' in message.tags %}bg-emerald-50 text-emerald-800 border-emerald-200{% elif 'danger' in message.tags or 'error' in message.tags %}bg-rose-50 text-rose-800 border-rose-200{% elif 'warning' in message.tags %}bg-amber-50 text-amber-800 border-amber-200{% else %}bg-blue-50 text-blue-800 border-blue-200{% endif %}" role="alert">
-                        <span>{{ message }}</span>
-                        <button type="button" data-dismiss-parent class="opacity-60 hover:opacity-100" aria-label="Cerrar">
-                            <i data-lucide="x" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                {% endfor %}
+        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-4 space-y-2">
+            {% for message in messages %}
+            <div class="novatech-alert flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-sm font-medium {% if 'success' in message.tags %}bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800{% elif 'danger' in message.tags or 'error' in message.tags %}bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 border-rose-200 dark:border-rose-800{% elif 'warning' in message.tags %}bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800{% else %}bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200 border-blue-200 dark:border-blue-800{% endif %}"
+                role="alert">
+                <span>{{ message }}</span>
+                <button type="button" data-dismiss-parent class="opacity-60 hover:opacity-100"
+                    aria-label="{{ t.msg_cerrar }}">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
             </div>
+            {% endfor %}
+        </div>
         {% endif %}
         {% block content %}{% endblock %}
     </main>
 
     <!-- Slide-over Drawer del Carrito Interactivo -->
-    <div id="carrito-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs transition-opacity"></div>
+    <div id="carrito-backdrop" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs transition-opacity">
+    </div>
     <aside id="offcanvasCarrito"
-           class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-white border-l border-slate-200 shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col"
-           tabindex="-1"
-           aria-labelledby="offcanvasCarritoLabel"
-           data-autenticado="{{ request.user.is_authenticated|yesno:'true,false' }}"
-           data-login-url="{% url 'usuarios:login' %}"
-           data-api-crear-pedido="{% url 'ventas:api_crear_pedido' %}"
-           data-dashboard-url="{% if request.user.is_authenticated %}{% if request.user.rol == 'admin' %}{% url 'ventas:dashboard_admin' %}{% elif request.user.rol == 'empleado' %}{% url 'ventas:dashboard_empleado' %}{% else %}{% url 'ventas:dashboard_cliente' %}{% endif %}{% endif %}">
-        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
-            <h5 class="font-display text-lg font-bold text-slate-900 flex items-center gap-2" id="offcanvasCarritoLabel">
-                <i data-lucide="shopping-bag" class="w-5 h-5 text-blue-600"></i>
-                Tu Carrito NovaTech
+        class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col"
+        tabindex="-1" aria-labelledby="offcanvasCarritoLabel"
+        data-autenticado="{{ request.user.is_authenticated|yesno:'true,false' }}"
+        data-login-url="{% url 'usuarios:login' %}" data-api-crear-pedido="{% url 'ventas:api_crear_pedido' %}"
+        data-dashboard-url="{% if request.user.is_authenticated %}{% if request.user.rol == 'admin' %}{% url 'ventas:dashboard_admin' %}{% elif request.user.rol == 'empleado' %}{% url 'ventas:dashboard_empleado' %}{% else %}{% url 'ventas:dashboard_cliente' %}{% endif %}{% endif %}"
+        data-usuario-nombre="{% if request.user.is_authenticated %}{{ request.user.get_full_name|default:request.user.username }}{% endif %}"
+        data-usuario-documento="{% if request.user.is_authenticated %}{{ request.user.documento|default:'' }}{% endif %}">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+            <h5 class="font-display text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2"
+                id="offcanvasCarritoLabel">
+                <i data-lucide="shopping-bag" class="w-5 h-5 text-blue-600 dark:text-cyan-400"></i>
+                {{ t.cart_titulo }}
             </h5>
-            <button type="button" data-drawer-close class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors" aria-label="Cerrar carrito">
+            <button type="button" data-drawer-close
+                class="p-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                aria-label="{{ t.cart_cerrar }}">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
         </div>
@@ -201,60 +275,492 @@
             <div id="carrito-alerta" class="hidden mb-4"></div>
 
             <div id="carrito-vacio" class="my-auto text-center py-8">
-                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
+                <div
+                    class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center">
                     <i data-lucide="shopping-cart" class="w-8 h-8"></i>
                 </div>
-                <p class="text-slate-600 text-sm mb-4">Tu carrito está vacío. Explora nuestros equipos y servicios especializados.</p>
-                <a href="{% url 'core:productos' %}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-blue-600 text-blue-600 hover:bg-blue-50 text-sm font-semibold transition-colors">
-                    Explorar productos
+                <p class="text-slate-600 dark:text-slate-400 text-sm mb-4">{{ t.cart_vacio_msg }}</p>
+                <a href="{% url 'core:productos' %}"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-blue-600 dark:border-cyan-500 text-blue-600 dark:text-cyan-400 hover:bg-blue-50 dark:hover:bg-slate-800 text-sm font-semibold transition-colors">
+                    {{ t.cart_explorar }}
                 </a>
             </div>
 
-            <div id="carrito-lista" class="hidden divide-y divide-slate-100 mb-4"></div>
+            <div id="carrito-lista" class="hidden divide-y divide-slate-100 dark:divide-slate-800 mb-4"></div>
 
-            <div id="carrito-checkout-box" class="hidden mt-auto border-t border-slate-200 pt-4">
-                <div class="flex justify-between text-sm text-slate-500 mb-1">
-                    <span>Subtotal</span>
+            <div id="carrito-checkout-box" class="hidden mt-auto border-t border-slate-200 dark:border-slate-800 pt-4">
+                <div class="flex justify-between text-sm text-slate-500 dark:text-slate-400 mb-1">
+                    <span>{{ t.cart_subtotal }}</span>
                     <span id="carrito-subtotal" class="font-mono-kpi">$0</span>
                 </div>
-                <div class="flex justify-between items-center text-lg font-bold text-slate-900 mb-4">
-                    <span>Total</span>
-                    <span id="carrito-total" class="font-mono-kpi text-blue-600">$0</span>
+                <div
+                    class="flex justify-between items-center text-lg font-bold text-slate-900 dark:text-slate-100 mb-4">
+                    <span>{{ t.cart_total }}</span>
+                    <span id="carrito-total" class="font-mono-kpi text-blue-600 dark:text-cyan-400">$0</span>
                 </div>
 
                 <form id="form-carrito-checkout" novalidate class="space-y-3">
                     {% csrf_token %}
                     <div>
-                        <label for="carrito-direccion" class="block text-xs font-semibold text-slate-700 mb-1">Dirección de entrega <span class="text-rose-500">*</span></label>
+                        <label for="carrito-direccion"
+                            class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{{ t.cart_direccion }} <span class="text-rose-500">*</span></label>
                         <input type="text"
-                               class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
-                               id="carrito-direccion"
-                               maxlength="150"
-                               value="{% if request.user.is_authenticated %}{{ request.user.direccion|default:'' }}{% endif %}"
-                               placeholder="Ej. Calle 50 # 45-20, Medellín">
+                            class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 text-sm"
+                            id="carrito-direccion" maxlength="150"
+                            value="{% if request.user.is_authenticated %}{{ request.user.direccion|default:'' }}{% endif %}"
+                            placeholder="{{ t.cart_direccion_ph }}">
                     </div>
                     <div>
-                        <label for="carrito-observaciones" class="block text-xs font-semibold text-slate-700 mb-1">Observaciones (opcional)</label>
-                        <textarea class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
-                                  id="carrito-observaciones"
-                                  rows="2"
-                                  maxlength="500"
-                                  placeholder="Indicaciones de entrega o horario"></textarea>
+                        <label for="carrito-observaciones"
+                            class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{{ t.cart_observaciones }}</label>
+                        <textarea
+                            class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 text-sm"
+                            id="carrito-observaciones" rows="2" maxlength="500"
+                            placeholder="{{ t.cart_observaciones_ph }}"></textarea>
                     </div>
                     <div class="flex flex-col gap-2 pt-1">
-                        <button type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all" id="btn-confirmar-compra">
+                        <button type="button"
+                            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all"
+                            id="btn-confirmar-compra">
                             <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                            Confirmar Compra
+                            {{ t.cart_confirmar }}
                         </button>
-                        <button type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold transition-colors" id="btn-vaciar-carrito">
+                        <button type="button"
+                            class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold transition-colors"
+                            id="btn-vaciar-carrito">
                             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                            Vaciar carrito
+                            {{ t.cart_vaciar }}
                         </button>
                     </div>
                 </form>
             </div>
         </div>
     </aside>
+
+    <!-- Modal Interactivo Enriquecido de Producto / Servicio (2 Columnas + Zoom) -->
+    <div id="modalDetalleCatalogo"
+        class="hidden fixed inset-0 z-[70] items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4 sm:p-6"
+        role="dialog" aria-modal="true" aria-labelledby="detalle-nombre">
+        <div
+            class="nt-modal-panel-enter relative w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <button type="button" data-detalle-close
+                class="absolute top-4 right-4 z-20 p-2 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors shadow-sm"
+                aria-label="{{ t.modal_cerrar }}">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="grid grid-cols-1 md:grid-cols-12">
+                <!-- Columna Izquierda: Visor Amplio con Lupa / Zoom -->
+                <div
+                    class="md:col-span-6 bg-slate-100 dark:bg-slate-950/70 p-5 sm:p-6 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800">
+                    <div id="detalle-zoom-stage"
+                        class="nt-zoom-stage aspect-[4/3] w-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center overflow-hidden shadow-inner">
+                        <img id="detalle-imagen" src="" alt="" style="display: none;"
+                            class="nt-zoom-img hidden w-full h-full object-contain p-2 select-none">
+                        <div id="detalle-imagen-fallback"
+                            class="flex flex-col items-center justify-center text-slate-300 dark:text-slate-600 p-6">
+                            <i data-lucide="laptop" class="w-16 h-16"></i>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex items-center justify-between gap-2 text-xs">
+                        <span id="detalle-zoom-hint"
+                            class="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400"></i>
+                            <span>{{ t.modal_zoom_hint }}</span>
+                        </span>
+                        <button type="button" id="btn-detalle-zoom"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-blue-500 dark:hover:border-cyan-400 font-semibold transition-colors shrink-0">
+                            <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+                            <span id="btn-detalle-zoom-label">Zoom</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Información Detallada, Especificaciones y Acción -->
+                <div class="md:col-span-6 p-6 sm:p-7 flex flex-col">
+                    <div class="flex items-center flex-wrap gap-2 pr-8 mb-3">
+                        <span id="detalle-categoria"
+                            class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-cyan-300 border border-blue-200 dark:border-blue-800"></span>
+                        <span id="detalle-ref"
+                            class="font-mono-kpi text-[11px] font-semibold text-slate-400 dark:text-slate-500"></span>
+                    </div>
+
+                    <h2 id="detalle-nombre"
+                        class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 leading-snug mb-3">
+                    </h2>
+
+                    <div
+                        class="flex items-center justify-between flex-wrap gap-3 pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
+                        <span id="detalle-precio"
+                            class="font-mono-kpi text-2xl font-extrabold text-blue-600 dark:text-cyan-400"></span>
+                        <span id="detalle-badge-estado"
+                            class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <h3
+                            class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                            {{ t.modal_descripcion }}</h3>
+                        <p id="detalle-descripcion" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        </p>
+                    </div>
+
+                    <div
+                        class="mb-5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                            {{ t.modal_especificaciones }}</h4>
+                        <ul id="detalle-specs" class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300"></ul>
+                    </div>
+
+                    <div class="mt-auto space-y-3">
+                        <div id="detalle-cantidad-box" class="flex items-center justify-between gap-3">
+                            <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">{{ t.modal_cantidad }}</span>
+                            <div
+                                class="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 overflow-hidden">
+                                <button type="button" id="btn-detalle-menos"
+                                    class="px-3.5 py-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold transition-colors">−</button>
+                                <span id="detalle-cantidad-valor"
+                                    class="px-4 py-1.5 text-sm font-bold font-mono-kpi text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border-x border-slate-200 dark:border-slate-700">1</span>
+                                <button type="button" id="btn-detalle-mas"
+                                    class="px-3.5 py-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold transition-colors">+</button>
+                            </div>
+                        </div>
+
+                        <button type="button" id="btn-detalle-accion" data-close-detail-modal="true"
+                            class="btn-agregar-carrito w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-md shadow-blue-600/20 transition-all">
+                            <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                            <span id="btn-detalle-accion-texto">{{ t.agregar_carrito }}</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pasarela de Pago Gratuita de Prueba: NovaPay Sandbox (Paso 9) -->
+    <div id="modalNovaPaySandbox"
+        class="hidden fixed inset-0 z-[80] items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3 sm:p-6"
+        role="dialog" aria-modal="true" aria-labelledby="novapay-modal-title">
+        <div
+            class="nt-modal-panel-enter relative w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <!-- Cabecera Pasarela -->
+            <div
+                class="sticky top-0 z-10 flex items-center justify-between gap-3 px-6 py-4 bg-slate-900 text-white border-b border-slate-800">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div
+                        class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-md shadow-blue-600/30 shrink-0">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 id="novapay-modal-title"
+                                class="font-display text-base sm:text-lg font-extrabold tracking-tight truncate">{{ t.np_titulo }}</h2>
+                            <span
+                                class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30">SANDBOX</span>
+                        </div>
+                        <p class="text-xs text-slate-300 truncate">{{ t.np_badge_sandbox }} • {{ t.np_subtitulo }}</p>
+                    </div>
+                </div>
+                <button type="button" id="btn-novapay-close" data-novapay-close
+                    class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
+                    aria-label="{{ t.msg_cerrar }}">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Vista 1: Checkout Sandbox -->
+            <div id="novapay-vista-checkout" class="p-6 space-y-5">
+                <!-- Resumen compacto -->
+                <div
+                    class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="min-w-0 space-y-1">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ t.np_resumen_titulo }}</div>
+                        <div class="text-xs text-slate-700 dark:text-slate-200 flex items-center gap-2 flex-wrap">
+                            <span class="font-semibold"><span id="novapay-resumen-items">0</span> {{ t.np_items_lbl }}</span>
+                            <span class="text-slate-400">•</span>
+                            <span id="novapay-resumen-direccion" class="truncate max-w-xs"></span>
+                        </div>
+                    </div>
+                    <div class="text-left sm:text-right shrink-0">
+                        <div
+                            class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            {{ t.cart_total }}</div>
+                        <div id="novapay-resumen-total"
+                            class="font-mono-kpi text-2xl font-extrabold text-blue-600 dark:text-cyan-400">$0</div>
+                    </div>
+                </div>
+
+                <!-- Selector de Método Simulado -->
+                <div>
+                    <label
+                        class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ t.np_metodo_titulo }}</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" data-novapay-metodo="tarjeta"
+                            class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-bold transition-all">
+                            <i data-lucide="credit-card" class="w-4 h-4"></i>
+                            <span>{{ t.np_met_tarjeta }}</span>
+                        </button>
+                        <button type="button" data-novapay-metodo="pse"
+                            class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-bold transition-all">
+                            <i data-lucide="landmark" class="w-4 h-4"></i>
+                            <span>{{ t.np_met_pse }}</span>
+                        </button>
+                        <button type="button" data-novapay-metodo="nequi"
+                            class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-bold transition-all">
+                            <i data-lucide="smartphone" class="w-4 h-4"></i>
+                            <span>{{ t.np_met_nequi }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Panel Tarjeta de Prueba -->
+                <div id="novapay-panel-tarjeta"
+                    class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span
+                            class="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                            <i data-lucide="credit-card" class="w-4 h-4 text-blue-600 dark:text-cyan-400"></i>
+                            {{ t.np_met_tarjeta }}
+                        </span>
+                        <button type="button" id="btn-np-auto-tarjeta"
+                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900 text-blue-700 dark:text-cyan-300 text-[11px] font-bold border border-blue-200 dark:border-blue-800 transition-colors">
+                            <i data-lucide="sparkles" class="w-3 h-3"></i>
+                            {{ t.np_auto_tarjeta }}
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="sm:col-span-2">
+                            <label for="np-card-num"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{{ t.np_tarjeta_num }}</label>
+                            <input type="text" id="np-card-num" inputmode="numeric" maxlength="19"
+                                placeholder="4242 4242 4242 4242"
+                                class="nt-input font-mono-kpi w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="np-card-titular"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{{ t.np_tarjeta_titular }}</label>
+                            <input type="text" id="np-card-titular" maxlength="60" placeholder="Nombre del titular"
+                                class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                        </div>
+                        <div>
+                            <label for="np-card-exp"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{{ t.np_tarjeta_exp }}</label>
+                            <input type="text" id="np-card-exp" maxlength="5" placeholder="12/28"
+                                class="nt-input font-mono-kpi w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                        </div>
+                        <div>
+                            <label for="np-card-cvv"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{{ t.np_tarjeta_cvv }}</label>
+                            <input type="text" id="np-card-cvv" inputmode="numeric" maxlength="4" placeholder="123"
+                                class="nt-input font-mono-kpi w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel PSE Simulado -->
+                <div id="novapay-panel-pse"
+                    class="hidden p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span
+                            class="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                            <i data-lucide="landmark" class="w-4 h-4 text-blue-600 dark:text-cyan-400"></i>
+                            {{ t.np_met_pse }}
+                        </span>
+                        <button type="button" id="btn-np-auto-pse"
+                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900 text-blue-700 dark:text-cyan-300 text-[11px] font-bold border border-blue-200 dark:border-blue-800 transition-colors">
+                            <i data-lucide="sparkles" class="w-3 h-3"></i>
+                            {{ t.np_auto_pse }}
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="np-pse-banco"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{{ t.np_pse_banco }}</label>
+                            <select id="np-pse-banco"
+                                class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                                <option value="Bancolombia">Bancolombia</option>
+                                <option value="Davivienda">Davivienda</option>
+                                <option value="Banco de Bogotá">Banco de Bogotá</option>
+                                <option value="Nequi PSE">Nequi PSE</option>
+                                <option value="Nubank">Nubank</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="np-pse-persona"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{{ t.np_pse_persona }}</label>
+                            <select id="np-pse-persona"
+                                class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                                <option value="Natural">Natural</option>
+                                <option value="Jurídica">Jurídica</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="np-pse-doc"
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{{ t.np_pse_doc }}</label>
+                            <input type="text" id="np-pse-doc" inputmode="numeric" maxlength="15"
+                                placeholder="1020304050"
+                                class="nt-input font-mono-kpi w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel Nequi / Transferencia Simulada -->
+                <div id="novapay-panel-nequi"
+                    class="hidden p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span
+                            class="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                            <i data-lucide="smartphone" class="w-4 h-4 text-blue-600 dark:text-cyan-400"></i>
+                            {{ t.np_met_nequi }}
+                        </span>
+                        <button type="button" id="btn-np-auto-nequi"
+                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900 text-blue-700 dark:text-cyan-300 text-[11px] font-bold border border-blue-200 dark:border-blue-800 transition-colors">
+                            <i data-lucide="sparkles" class="w-3 h-3"></i>
+                            {{ t.np_auto_nequi }}
+                        </button>
+                    </div>
+                    <div>
+                        <label for="np-nequi-cel"
+                            class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{{ t.np_nequi_cel }}</label>
+                        <input type="text" id="np-nequi-cel" inputmode="numeric" maxlength="10" placeholder="3001234567"
+                            class="nt-input font-mono-kpi w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                        <i data-lucide="info" class="w-3.5 h-3.5 text-cyan-500 shrink-0"></i>
+                        <span>{{ t.np_nequi_nota }}</span>
+                    </p>
+                </div>
+
+                <!-- Selector de Escenario-->
+                <div>
+                    <label
+                        class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ t.np_escenario_titulo }}</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button type="button" data-novapay-escenario="aprobado"
+                            class="px-3 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                            <span>{{ t.np_esc_aprobado }}</span>
+                        </button>
+                        <button type="button" data-novapay-escenario="pendiente_verificacion"
+                            class="px-3 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                            <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                            <span>{{ t.np_esc_pendiente }}</span>
+                        </button>
+                        <button type="button" data-novapay-escenario="rechazado"
+                            class="px-3 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                            <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+                            <span>{{ t.np_esc_rechazado }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Alerta Inline de Rechazo / Error -->
+                <div id="novapay-error"
+                    class="hidden p-3.5 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-200 text-xs font-semibold flex items-start gap-2"
+                    role="alert">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                    <span id="novapay-error-texto"></span>
+                </div>
+
+                <!-- Botones Checkout -->
+                <div
+                    class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" id="btn-novapay-cancelar" data-novapay-close
+                        class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition-colors">
+                        {{ t.np_btn_cancelar }}
+                    </button>
+                    <button type="button" id="btn-novapay-pagar"
+                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-md shadow-blue-600/20 transition-all">
+                        <span id="novapay-pagar-spinner"
+                            class="hidden w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span>
+                        <i id="novapay-pagar-icon" data-lucide="lock" class="w-4 h-4"></i>
+                        <span id="novapay-pagar-texto">{{ t.np_btn_pagar }}</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Vista 2: Comprobante Visual de Pago -->
+            <div id="novapay-vista-comprobante" class="hidden p-6 space-y-5">
+                <div class="text-center space-y-2">
+                    <div id="novapay-comp-icon-wrap"
+                        class="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center"></div>
+                    <h3 id="novapay-comp-titulo"
+                        class="font-display text-xl font-extrabold text-slate-900 dark:text-slate-100"></h3>
+                    <p id="novapay-comp-subtitulo" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400"></p>
+                </div>
+
+                <!-- Tarjeta Código de Referencia -->
+                <div
+                    class="p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">{{ t.np_comp_ref }}</span>
+                        <span id="novapay-comp-referencia"
+                            class="font-mono-kpi text-lg sm:text-xl font-extrabold text-cyan-400 tracking-wide"></span>
+                    </div>
+                    <button type="button" id="btn-novapay-copiar"
+                        class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors self-start sm:self-auto">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span id="novapay-copiar-texto">{{ t.np_comp_copiar }}</span>
+                    </button>
+                </div>
+
+                <!-- Datos de la Transacción -->
+                <div
+                    class="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs">
+                    <div>
+                        <span class="text-slate-500 dark:text-slate-400 block">{{ t.np_comp_orden }}</span>
+                        <span id="novapay-comp-orden"
+                            class="font-mono-kpi font-bold text-slate-900 dark:text-slate-100"></span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 dark:text-slate-400 block">{{ t.np_comp_fecha }}</span>
+                        <span id="novapay-comp-fecha"
+                            class="font-mono-kpi font-semibold text-slate-900 dark:text-slate-100"></span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 dark:text-slate-400 block">{{ t.np_comp_metodo }}</span>
+                        <span id="novapay-comp-metodo" class="font-semibold text-slate-900 dark:text-slate-100"></span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 dark:text-slate-400 block">{{ t.np_comp_estado_pago }}</span>
+                        <span id="novapay-comp-estado-pago"
+                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold"></span>
+                    </div>
+                    <div class="col-span-2 pt-2 border-t border-slate-200 dark:border-slate-700">
+                        <span class="text-slate-500 dark:text-slate-400 block">{{ t.cart_direccion }}</span>
+                        <span id="novapay-comp-direccion" class="font-medium text-slate-800 dark:text-slate-200"></span>
+                    </div>
+                </div>
+
+                <!-- Lista de Ítems Pagados y Total -->
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+                    <ul id="novapay-comp-items"
+                        class="divide-y divide-slate-100 dark:divide-slate-800 text-xs bg-white dark:bg-slate-900/60">
+                    </ul>
+                    <div
+                        class="px-4 py-3 bg-slate-50 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-300">{{ t.cart_total }}</span>
+                        <span id="novapay-comp-total"
+                            class="font-mono-kpi text-base font-extrabold text-blue-600 dark:text-cyan-400"></span>
+                    </div>
+                </div>
+
+                <!-- Acciones del Comprobante -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
+                    <button type="button" data-novapay-close
+                        class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition-colors">
+                        {{ t.np_btn_seguir }}
+                    </button>
+                    <a id="btn-novapay-mis-pedidos" href="{% url 'ventas:dashboard_cliente' %}" data-no-pjax
+                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/20 transition-all">
+                        <i data-lucide="package-check" class="w-4 h-4"></i>
+                        <span>{{ t.np_btn_mis_pedidos }}</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Footer Corporativo Negro Obsidiana -->
     <footer class="bg-[#090D16] text-slate-300 border-t border-slate-800/80 mt-16">
@@ -263,43 +769,57 @@
                 <div>
                     <div class="flex items-center gap-2.5 mb-3">
                         <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect width="40" height="40" rx="10" fill="#2563EB"/>
-                            <path d="M11 28V12L21 24V12" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M25 14H31M28 14V28" stroke="#06B6D4" stroke-width="3.2" stroke-linecap="round"/>
+                            <rect width="40" height="40" rx="10" fill="#2563EB" />
+                            <path d="M11 28V12L21 24V12" stroke="white" stroke-width="3.2" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <path d="M25 14H31M28 14V28" stroke="#06B6D4" stroke-width="3.2" stroke-linecap="round" />
                         </svg>
                         <span class="font-display text-xl font-extrabold tracking-tight text-white">
                             Nova<span class="text-cyan-400">Tech</span>
                         </span>
                     </div>
                     <p class="text-sm text-slate-400 leading-relaxed">
-                        Tecnología de alto rendimiento, hardware seleccionado y soporte técnico certificado en Medellín.
+                        {{ t.footer_desc }}
                     </p>
                 </div>
 
                 <div>
-                    <h6 class="font-display text-sm font-bold text-white uppercase tracking-wider mb-3">Contacto</h6>
+                    <h6 class="font-display text-sm font-bold text-white uppercase tracking-wider mb-3">{{ t.footer_contacto }}</h6>
                     <ul class="space-y-2.5 text-sm text-slate-400">
-                        <li class="flex items-center gap-2.5"><i data-lucide="map-pin" class="w-4 h-4 text-cyan-400"></i>Calle 50 # 45-20, Medellín, Colombia</li>
-                        <li class="flex items-center gap-2.5"><i data-lucide="phone" class="w-4 h-4 text-cyan-400"></i>+57 (604) 444 8800</li>
-                        <li class="flex items-center gap-2.5"><i data-lucide="mail" class="w-4 h-4 text-cyan-400"></i>contacto@novatech.com</li>
+                        <li class="flex items-center gap-2.5"><i data-lucide="map-pin"
+                                class="w-4 h-4 text-cyan-400"></i>Calle 50 # 45-20, Medellín, Colombia</li>
+                        <li class="flex items-center gap-2.5"><i data-lucide="phone"
+                                class="w-4 h-4 text-cyan-400"></i>+57 (604) 444 8800</li>
+                        <li class="flex items-center gap-2.5"><i data-lucide="mail"
+                                class="w-4 h-4 text-cyan-400"></i>contacto@novatech.com</li>
                     </ul>
                 </div>
 
                 <div>
-                    <h6 class="font-display text-sm font-bold text-white uppercase tracking-wider mb-3">Comunidad</h6>
+                    <h6 class="font-display text-sm font-bold text-white uppercase tracking-wider mb-3">{{ t.footer_comunidad }}</h6>
                     <div class="flex items-center gap-3 mb-4">
-                        <a href="#" class="p-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-blue-600 hover:text-white transition-colors" aria-label="Globe"><i data-lucide="globe" class="w-4 h-4"></i></a>
-                        <a href="#" class="p-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-blue-600 hover:text-white transition-colors" aria-label="Share"><i data-lucide="share-2" class="w-4 h-4"></i></a>
-                        <a href="#" class="p-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-blue-600 hover:text-white transition-colors" aria-label="Message"><i data-lucide="message-circle" class="w-4 h-4"></i></a>
+                        <a href="#"
+                            class="p-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-blue-600 hover:text-white transition-colors"
+                            aria-label="Globe"><i data-lucide="globe" class="w-4 h-4"></i></a>
+                        <a href="#"
+                            class="p-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-blue-600 hover:text-white transition-colors"
+                            aria-label="Share"><i data-lucide="share-2" class="w-4 h-4"></i></a>
+                        <a href="#"
+                            class="p-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-blue-600 hover:text-white transition-colors"
+                            aria-label="Message"><i data-lucide="message-circle" class="w-4 h-4"></i></a>
                     </div>
-                    <p class="text-xs text-slate-500">&copy; 2026 NovaTech. Todos los derechos reservados.</p>
+                    <p class="text-xs text-slate-500">&copy; 2026 NovaTech. {{ t.footer_derechos }}</p>
                 </div>
             </div>
         </div>
     </footer>
 
-    <script src="{% static 'js/ui_novatech.js' %}"></script>
-    <script src="{% static 'js/carrito.js' %}"></script>
+    {{ t_js|json_script:"nt-i18n-js" }}
+    <script src="{% static 'js/ui_novatech.js' %}?v=8.1"></script>
+    <script src="{% static 'js/novapay_sandbox.js' %}?v=9.0"></script>
+    <script src="{% static 'js/carrito.js' %}?v=9.0"></script>
+    <script src="{% static 'js/catalogo_preview.js' %}?v=8.2"></script>
     {% block extra_js %}{% endblock %}
 </body>
+
 </html>

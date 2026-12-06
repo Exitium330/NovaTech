@@ -5,6 +5,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 
 from catalogo.models import Categoria, Producto, Servicio
+from core.models import MensajeContacto
 from usuarios.models import Usuario
 
 from .models import DetallePedido, Pedido
@@ -197,3 +198,180 @@ class VentasCarritoDashboardsTests(TestCase):
         self.cliente.refresh_from_db()
         self.assertEqual(self.cliente.telefono, '3159998877')
         self.assertEqual(self.cliente.direccion, 'Carrera 80 # 30-10, Medellin')
+
+    def test_diferenciacion_dashboards_y_auditoria_seguridad_rutas(self):
+        # Crear datos de stock bajo, pedido cliente y mensaje de contacto
+        prod_critico = Producto.objects.create(
+            categoria=self.categoria,
+            nombre='Router Critico Stock',
+            descripcion='Stock en nivel crítico',
+            precio=Decimal('150000.00'),
+            stock=2,
+            is_active=True,
+        )
+        pedido_cli = Pedido.objects.create(
+            cliente=self.cliente,
+            direccion_entrega='Calle 50 # 45-20',
+            estado=Pedido.ESTADO_EN_PROCESO,
+            total=Decimal('400000.00'),
+        )
+        msg = MensajeContacto.objects.create(
+            nombre='Visitante Web',
+            correo='visitante@novatech.com',
+            asunto='Consulta técnica urgente',
+            mensaje='Necesito soporte preventivo para equipo portátil.',
+            leido=False,
+        )
+
+        # 1. Cliente: bloqueado en rutas Admin y Empleado con Toast de permisos + barra de progreso propia
+        self.client.force_login(self.cliente)
+        rutas_prohibidas_cliente = [
+            ('get', reverse('ventas:dashboard_admin')),
+            ('get', reverse('ventas:dashboard_empleado')),
+            ('get', reverse('ventas:gestion_ventas')),
+            ('get', reverse('usuarios:gestion_lista')),
+            ('get', reverse('catalogo:categorias_lista')),
+            ('get', reverse('catalogo:productos_lista')),
+            ('get', reverse('catalogo:servicios_lista')),
+            ('post', reverse('ventas:marcar_mensaje_leido', args=[msg.pk])),
+        ]
+        for metodo, url in rutas_prohibidas_cliente:
+            resp = self.client.get(url, follow=True) if metodo == 'get' else self.client.post(url, follow=True)
+            self.assertEqual(resp.redirect_chain[-1][0], reverse('ventas:dashboard_cliente'))
+            self.assertContains(resp, 'No tienes permisos para acceder a esa sección')
+
+        resp_cli = self.client.get(reverse('ventas:dashboard_cliente'))
+        self.assertEqual(resp_cli.status_code, 200)
+        self.assertContains(resp_cli, 'Portal Cliente')
+        self.assertContains(resp_cli, 'Seguimiento de tu Último Pedido')
+        self.assertContains(resp_cli, f'#{pedido_cli.id}')
+
+        # 2. Empleado: bloqueado en rutas Admin/Cliente, ve stock bajo y puede atender mensajes
+        self.client.force_login(self.empleado)
+        rutas_prohibidas_empleado = [
+            reverse('ventas:dashboard_admin'),
+            reverse('ventas:gestion_ventas'),
+            reverse('usuarios:gestion_lista'),
+            reverse('catalogo:categorias_lista'),
+            reverse('ventas:dashboard_cliente'),
+        ]
+        for url in rutas_prohibidas_empleado:
+            resp = self.client.get(url, follow=True)
+            self.assertEqual(resp.redirect_chain[-1][0], reverse('ventas:dashboard_empleado'))
+            self.assertContains(resp, 'No tienes permisos para acceder a esa sección')
+
+        resp_emp = self.client.get(reverse('ventas:dashboard_empleado'))
+        self.assertEqual(resp_emp.status_code, 200)
+        self.assertContains(resp_emp, 'Modo Operativo • Empleado')
+        self.assertContains(resp_emp, prod_critico.nombre)
+        self.assertContains(resp_emp, msg.asunto)
+
+        resp_leido = self.client.post(
+            reverse('ventas:marcar_mensaje_leido', args=[msg.pk]),
+            follow=True,
+        )
+        self.assertEqual(resp_leido.status_code, 200)
+        msg.refresh_from_db()
+        self.assertTrue(msg.leido)
+
+        # 3. Admin: ve badge gerencial y no accede cruzado a dashboards de Empleado/Cliente
+        self.client.force_login(self.admin)
+        resp_adm = self.client.get(reverse('ventas:dashboard_admin'))
+        self.assertEqual(resp_adm.status_code, 200)
+        self.assertContains(resp_adm, 'Modo Gerencial • Admin')
+
+        for url in [reverse('ventas:dashboard_empleado'), reverse('ventas:dashboard_cliente')]:
+            resp_cross = self.client.get(url, follow=True)
+            self.assertEqual(resp_cross.redirect_chain[-1][0], reverse('ventas:dashboard_admin'))
+            self.assertContains(resp_cross, 'No tienes permisos para acceder a esa sección')
+
+    def test_novapay_sandbox_escenarios_y_comprobante(self):
+        url_api = reverse('ventas:api_crear_pedido')
+        self.client.force_login(self.cliente)
+
+        # 1. Método o escenario inválido -> 400
+        resp_bad_metodo = self.client.post(
+            url_api,
+            data=json.dumps({
+                'direccion_entrega': 'Calle 50 # 45-20, Medellin',
+                'metodo_pago': 'cripto_invalido',
+                'escenario_pago': 'aprobado',
+                'items': [{'tipo': 'producto', 'id': self.producto.pk, 'cantidad': 1}],
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp_bad_metodo.status_code, 400)
+
+        resp_bad_esc = self.client.post(
+            url_api,
+            data=json.dumps({
+                'direccion_entrega': 'Calle 50 # 45-20, Medellin',
+                'metodo_pago': 'tarjeta',
+                'escenario_pago': 'invalido',
+                'items': [{'tipo': 'producto', 'id': self.producto.pk, 'cantidad': 1}],
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp_bad_esc.status_code, 400)
+
+        # 2. Escenario rechazado -> 402 sin crear pedido ni descontar stock
+        resp_rechazado = self.client.post(
+            url_api,
+            data=json.dumps({
+                'direccion_entrega': 'Calle 50 # 45-20, Medellin',
+                'metodo_pago': 'tarjeta',
+                'escenario_pago': 'rechazado',
+                'items': [{'tipo': 'producto', 'id': self.producto.pk, 'cantidad': 2}],
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp_rechazado.status_code, 402)
+        data_rech = resp_rechazado.json()
+        self.assertFalse(data_rech['ok'])
+        self.assertEqual(data_rech['codigo'], 'NP-402')
+        self.producto.refresh_from_db()
+        self.assertEqual(self.producto.stock, 5)
+        self.assertEqual(Pedido.objects.count(), 0)
+
+        # 3. Escenario aprobado con tarjeta -> 201, referencia NT-PAY- y descuenta stock
+        resp_aprobado = self.client.post(
+            url_api,
+            data=json.dumps({
+                'direccion_entrega': 'Calle 50 # 45-20, Medellin',
+                'metodo_pago': 'tarjeta',
+                'escenario_pago': 'aprobado',
+                'items': [{'tipo': 'producto', 'id': self.producto.pk, 'cantidad': 1}],
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp_aprobado.status_code, 201)
+        data_apr = resp_aprobado.json()
+        self.assertTrue(data_apr['ok'])
+        self.assertTrue(data_apr['referencia_pago'].startswith('NT-PAY-'))
+        self.assertEqual(data_apr['metodo_pago'], Pedido.METODO_TARJETA)
+        self.assertEqual(data_apr['estado_pago'], Pedido.PAGO_APROBADO)
+        self.producto.refresh_from_db()
+        self.assertEqual(self.producto.stock, 4)
+
+        # 4. Escenario pendiente_verificacion con PSE -> 201, referencia única visible en dashboard_cliente
+        resp_pse = self.client.post(
+            url_api,
+            data=json.dumps({
+                'direccion_entrega': 'Carrera 80 # 30-10, Medellin',
+                'metodo_pago': 'pse',
+                'escenario_pago': 'pendiente_verificacion',
+                'items': [{'tipo': 'servicio', 'id': self.servicio.pk, 'cantidad': 1}],
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp_pse.status_code, 201)
+        data_pse = resp_pse.json()
+        self.assertEqual(data_pse['metodo_pago'], Pedido.METODO_PSE)
+        self.assertEqual(data_pse['estado_pago'], Pedido.PAGO_PENDIENTE)
+        self.assertTrue(data_pse['referencia_pago'].startswith('NT-PAY-'))
+        self.assertNotEqual(data_pse['referencia_pago'], data_apr['referencia_pago'])
+
+        resp_cli = self.client.get(reverse('ventas:dashboard_cliente'))
+        self.assertEqual(resp_cli.status_code, 200)
+        self.assertContains(resp_cli, data_pse['referencia_pago'])
+        self.assertContains(resp_cli, 'PSE Simulado')

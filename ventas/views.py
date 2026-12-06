@@ -1,5 +1,6 @@
 import json
 import re
+import secrets
 from collections import defaultdict
 from decimal import Decimal
 
@@ -8,9 +9,11 @@ from django.db import transaction
 from django.db.models import Count, Sum
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from catalogo.models import Producto, Servicio
+from core.i18n import obtener_idioma, traducir
 from core.models import MensajeContacto
 from usuarios.decorators import rol_requerido
 from usuarios.models import Usuario
@@ -22,6 +25,16 @@ REGEX_TELEFONO = re.compile(r'^[0-9]{7,12}$')
 
 class ErrorPedidoTransaccion(Exception):
     """Excepción controlada para abortar y revertir transacciones de pedidos."""
+
+
+def _generar_referencia_pago():
+    """Genera un código de transacción único estilo NovaPay (NT-PAY-YYYYXXXX)."""
+    anio = timezone.localtime().year
+    for _ in range(10):
+        candidato = f'NT-PAY-{anio}{secrets.token_hex(2).upper()}'
+        if not Pedido.objects.filter(referencia_pago=candidato).exists():
+            return candidato
+    return f'NT-PAY-{anio}{secrets.token_hex(4).upper()}'
 
 
 def _devolver_stock_pedido(pedido):
@@ -53,7 +66,29 @@ def api_crear_pedido(request):
 
     direccion_entrega = (payload.get('direccion_entrega') or '').strip()
     observaciones = (payload.get('observaciones') or '').strip()
+    metodo_pago = (payload.get('metodo_pago') or Pedido.METODO_TARJETA).strip()
+    escenario_pago = (payload.get('escenario_pago') or Pedido.PAGO_APROBADO).strip()
     items_raw = payload.get('items')
+
+    metodos_validos = {Pedido.METODO_TARJETA, Pedido.METODO_PSE, Pedido.METODO_NEQUI}
+    escenarios_validos = {Pedido.PAGO_APROBADO, Pedido.PAGO_PENDIENTE, 'rechazado'}
+
+    if metodo_pago not in metodos_validos:
+        return JsonResponse({'ok': False, 'mensaje': 'Método de pago no válido.'}, status=400)
+
+    if escenario_pago not in escenarios_validos:
+        return JsonResponse({'ok': False, 'mensaje': 'Escenario de pago no válido.'}, status=400)
+
+    if escenario_pago == 'rechazado':
+        return JsonResponse(
+            {
+                'ok': False,
+                'codigo': 'NP-402',
+                'escenario': 'rechazado',
+                'mensaje': 'Pago rechazado por fondos insuficientes (NovaPay Sandbox).',
+            },
+            status=402,
+        )
 
     if not (5 <= len(direccion_entrega) <= 150):
         return JsonResponse(
@@ -90,10 +125,14 @@ def api_crear_pedido(request):
         cantidades_agrupadas[(tipo, item_id)] += cantidad
 
     try:
+        referencia_pago = _generar_referencia_pago()
         with transaction.atomic():
             pedido = Pedido.objects.create(
                 cliente=request.user,
                 estado=Pedido.ESTADO_PENDIENTE,
+                metodo_pago=metodo_pago,
+                estado_pago=escenario_pago,
+                referencia_pago=referencia_pago,
                 direccion_entrega=direccion_entrega,
                 observaciones=observaciones,
                 total=Decimal('0.00'),
@@ -154,6 +193,14 @@ def api_crear_pedido(request):
         {
             'ok': True,
             'pedido_id': pedido.id,
+            'referencia_pago': pedido.referencia_pago,
+            'metodo_pago': pedido.metodo_pago,
+            'metodo_pago_label': pedido.get_metodo_pago_display(),
+            'estado_pago': pedido.estado_pago,
+            'estado_pago_label': pedido.get_estado_pago_display(),
+            'total': str(pedido.total),
+            'fecha_hora': timezone.localtime(pedido.fecha_pedido).strftime('%d/%m/%Y %H:%M'),
+            'direccion_entrega': pedido.direccion_entrega,
             'mensaje': f'Pedido #{pedido.id} registrado exitosamente.',
         },
         status=201,
@@ -333,13 +380,23 @@ def eliminar_pedido(request, pk):
 
 @rol_requerido(Usuario.ROL_EMPLEADO)
 def dashboard_empleado(request):
-    """Dashboard operativo de empleado con KPIs y seguimiento de pedidos/servicios."""
+    """Dashboard operativo de empleado con KPIs, alertas de stock bajo y soporte."""
     pedidos_pendientes = Pedido.objects.filter(estado=Pedido.ESTADO_PENDIENTE).count()
     pedidos_en_proceso = Pedido.objects.filter(estado=Pedido.ESTADO_EN_PROCESO).count()
     servicios_por_atender = DetallePedido.objects.filter(
         tipo_item=DetallePedido.TIPO_SERVICIO,
         pedido__estado__in=[Pedido.ESTADO_PENDIENTE, Pedido.ESTADO_EN_PROCESO],
     ).count()
+
+    productos_stock_bajo_qs = Producto.objects.filter(
+        is_active=True,
+        stock__lte=5,
+    ).select_related('categoria').order_by('stock', 'nombre')
+    total_stock_bajo = productos_stock_bajo_qs.count()
+    productos_stock_bajo = productos_stock_bajo_qs[:6]
+
+    mensajes_recientes = MensajeContacto.objects.all()[:6]
+    mensajes_no_leidos = MensajeContacto.objects.filter(leido=False).count()
 
     pedidos = Pedido.objects.select_related('cliente').prefetch_related('detalles').all()
     estados_empleado = [
@@ -355,15 +412,34 @@ def dashboard_empleado(request):
             'pedidos_pendientes': pedidos_pendientes,
             'pedidos_en_proceso': pedidos_en_proceso,
             'servicios_por_atender': servicios_por_atender,
+            'total_stock_bajo': total_stock_bajo,
+            'productos_stock_bajo': productos_stock_bajo,
+            'mensajes_recientes': mensajes_recientes,
+            'mensajes_no_leidos': mensajes_no_leidos,
             'pedidos': pedidos,
             'estados_empleado': estados_empleado,
         },
     )
 
 
+@rol_requerido(Usuario.ROL_ADMIN, Usuario.ROL_EMPLEADO)
+@require_POST
+def marcar_mensaje_leido(request, pk):
+    """Marca un mensaje de contacto como atendido desde los paneles Admin o Empleado."""
+    mensaje = get_object_or_404(MensajeContacto, pk=pk)
+    if not mensaje.leido:
+        mensaje.leido = True
+        mensaje.save(update_fields=['leido'])
+    idioma = obtener_idioma(request)
+    messages.success(request, traducir('msg_leido_ok', idioma))
+    if request.user.rol == Usuario.ROL_ADMIN:
+        return redirect('ventas:dashboard_admin')
+    return redirect('ventas:dashboard_empleado')
+
+
 @rol_requerido(Usuario.ROL_CLIENTE)
 def dashboard_cliente(request):
-    """Dashboard personal del cliente con resumen de compras, perfil e historial."""
+    """Dashboard personal del cliente con resumen de compras, tracking, perfil e historial."""
     pedidos = Pedido.objects.filter(cliente=request.user).prefetch_related('detalles')
     total_compras = pedidos.count()
     total_gastado = (
@@ -373,12 +449,14 @@ def dashboard_cliente(request):
     pedidos_activos = pedidos.filter(
         estado__in=[Pedido.ESTADO_PENDIENTE, Pedido.ESTADO_EN_PROCESO]
     ).count()
+    ultimo_pedido = pedidos.first()
 
     return render(
         request,
         'ventas/dashboard_cliente.html',
         {
             'pedidos': pedidos,
+            'ultimo_pedido': ultimo_pedido,
             'total_compras': total_compras,
             'total_gastado': total_gastado,
             'pedidos_activos': pedidos_activos,

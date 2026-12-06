@@ -8,6 +8,7 @@ urlpatterns = [
     path('registro/', views.registro_view, name='registro'),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
+    path('perfil/', views.mi_perfil_view, name='mi_perfil'),
     path('api/verificar-correo/', views.api_verificar_correo, name='api_verificar_correo'),
     path('api/verificar-username/', views.api_verificar_username, name='api_verificar_username'),
     path('api/verificar-usuario/', views.api_verificar_usuario, name='api_verificar_usuario'),
