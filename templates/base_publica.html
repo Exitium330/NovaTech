@@ -85,15 +85,25 @@
                 <!-- Enlaces Desktop -->
                 <nav id="nt-primary-nav" class="hidden lg:flex items-center gap-1">
                     <a href="{% url 'core:inicio' %}"
-                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if request.path == '/' %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">{{ t.nav_inicio }}</a>
+                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if request.path == '/' %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">
+                        {{ t.nav_inicio }}
+                    </a>
                     <a href="{% url 'core:nosotros' %}"
-                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/nosotros/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">{{ t.nav_nosotros }}</a>
+                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/nosotros/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">
+                        {{ t.nav_nosotros }}
+                    </a>
                     <a href="{% url 'core:productos' %}"
-                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/productos/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">{{ t.nav_productos }}</a>
+                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/productos/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">
+                        {{ t.nav_productos }}
+                    </a>
                     <a href="{% url 'core:servicios' %}"
-                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/servicios/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">{{ t.nav_servicios }}</a>
+                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/servicios/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">
+                        {{ t.nav_servicios }}
+                    </a>
                     <a href="{% url 'core:contacto' %}"
-                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/contacto/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">{{ t.nav_contacto }}</a>
+                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/contacto/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">
+                        {{ t.nav_contacto }}
+                    </a>
                 </nav>
 
                 <!-- Acciones Desktop -->
@@ -140,7 +150,9 @@
                                     alt="{{ request.user.get_full_name|default:request.user.username }}"
                                     class="w-full h-full object-cover object-center">
                                 {% else %}
-                                <span class="font-display text-[10px] font-bold text-white">{{ request.user.iniciales }}</span>
+                                <span class="font-display text-[10px] font-bold text-white">
+                                    {{ request.user.iniciales }}
+                                </span>
                                 {% endif %}
                             </span>
                             {{ t.nav_mi_panel }}
@@ -176,18 +188,30 @@
             <div id="mobile-menu"
                 class="hidden lg:hidden pb-4 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1">
                 <a href="{% url 'core:inicio' %}"
-                    class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">{{ t.nav_inicio }}</a>
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    {{ t.nav_inicio }}
+                </a>
                 <a href="{% url 'core:nosotros' %}"
-                    class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">{{ t.nav_nosotros }}</a>
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    {{ t.nav_nosotros }}
+                </a>
                 <a href="{% url 'core:productos' %}"
-                    class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">{{ t.nav_productos }}</a>
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    {{ t.nav_productos }}
+                </a>
                 <a href="{% url 'core:servicios' %}"
-                    class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">{{ t.nav_servicios }}</a>
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    {{ t.nav_servicios }}
+                </a>
                 <a href="{% url 'core:contacto' %}"
-                    class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">{{ t.nav_contacto }}</a>
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    {{ t.nav_contacto }}
+                </a>
                 <div
                     class="px-3 py-2 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 mt-1 pt-2">
-                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">{{ t.lang_selector_label }}</span>
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                        {{ t.lang_selector_label }}
+                    </span>
                     <div
                         class="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5 text-xs font-semibold">
                         <a href="{% url 'core:cambiar_idioma' %}?idioma=es" data-no-pjax data-lang-switch="es"
@@ -200,24 +224,36 @@
                     {% if request.user.is_authenticated %}
                     {% if request.user.rol == 'admin' %}
                     <a href="{% url 'ventas:dashboard_admin' %}" data-no-pjax
-                        class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">{{ t.nav_mi_panel }}</a>
+                        class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">
+                        {{ t.nav_mi_panel }}
+                    </a>
                     {% elif request.user.rol == 'empleado' %}
                     <a href="{% url 'ventas:dashboard_empleado' %}" data-no-pjax
-                        class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">{{ t.nav_mi_panel }}</a>
+                        class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">
+                        {{ t.nav_mi_panel }}
+                    </a>
                     {% else %}
                     <a href="{% url 'ventas:dashboard_cliente' %}" data-no-pjax
-                        class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">{{ t.nav_mi_panel }}</a>
+                        class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">
+                        {{ t.nav_mi_panel }}
+                    </a>
                     {% endif %}
                     <form method="post" action="{% url 'usuarios:logout' %}">
                         {% csrf_token %}
                         <button type="submit"
-                            class="w-full px-4 py-2 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-sm font-semibold">{{ t.nav_salir }}</button>
+                            class="w-full px-4 py-2 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-sm font-semibold">
+                            {{ t.nav_salir }}
+                        </button>
                     </form>
                     {% else %}
                     <a href="{% url 'usuarios:registro' %}" data-no-pjax
-                        class="w-full text-center px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold">{{ t.nav_registrarse }}</a>
+                        class="w-full text-center px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-semibold">
+                        {{ t.nav_registrarse }}
+                    </a>
                     <a href="{% url 'usuarios:login' %}" data-no-pjax
-                        class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">{{ t.nav_ingresar }}</a>
+                        class="w-full text-center px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold">
+                        {{ t.nav_ingresar }}
+                    </a>
                     {% endif %}
                 </div>
             </div>
@@ -303,7 +339,8 @@
                     {% csrf_token %}
                     <div>
                         <label for="carrito-direccion"
-                            class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{{ t.cart_direccion }} <span class="text-rose-500">*</span></label>
+                            class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{{
+                            t.cart_direccion }} <span class="text-rose-500">*</span></label>
                         <input type="text"
                             class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 text-sm"
                             id="carrito-direccion" maxlength="150"
@@ -312,7 +349,9 @@
                     </div>
                     <div>
                         <label for="carrito-observaciones"
-                            class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{{ t.cart_observaciones }}</label>
+                            class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                            {{ t.cart_observaciones }}
+                        </label>
                         <textarea
                             class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 text-sm"
                             id="carrito-observaciones" rows="2" maxlength="500"
@@ -415,7 +454,9 @@
 
                     <div class="mt-auto space-y-3">
                         <div id="detalle-cantidad-box" class="flex items-center justify-between gap-3">
-                            <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">{{ t.modal_cantidad }}</span>
+                            <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                                {{ t.modal_cantidad }}
+                            </span>
                             <div
                                 class="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 overflow-hidden">
                                 <button type="button" id="btn-detalle-menos"
@@ -455,7 +496,9 @@
                     <div class="min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
                             <h2 id="novapay-modal-title"
-                                class="font-display text-base sm:text-lg font-extrabold tracking-tight truncate">{{ t.np_titulo }}</h2>
+                                class="font-display text-base sm:text-lg font-extrabold tracking-tight truncate">
+                                {{ t.np_titulo }}
+                            </h2>
                             <span
                                 class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30">SANDBOX</span>
                         </div>
@@ -475,9 +518,12 @@
                 <div
                     class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="min-w-0 space-y-1">
-                        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ t.np_resumen_titulo }}</div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            {{ t.np_resumen_titulo }}
+                        </div>
                         <div class="text-xs text-slate-700 dark:text-slate-200 flex items-center gap-2 flex-wrap">
-                            <span class="font-semibold"><span id="novapay-resumen-items">0</span> {{ t.np_items_lbl }}</span>
+                            <span class="font-semibold"><span id="novapay-resumen-items">0</span> {{ t.np_items_lbl
+                                }}</span>
                             <span class="text-slate-400">•</span>
                             <span id="novapay-resumen-direccion" class="truncate max-w-xs"></span>
                         </div>
@@ -494,7 +540,9 @@
                 <!-- Selector de Método Simulado -->
                 <div>
                     <label
-                        class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ t.np_metodo_titulo }}</label>
+                        class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                        {{ t.np_metodo_titulo }}
+                    </label>
                     <div class="grid grid-cols-3 gap-2">
                         <button type="button" data-novapay-metodo="tarjeta"
                             class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-bold transition-all">
@@ -532,26 +580,34 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="sm:col-span-2">
                             <label for="np-card-num"
-                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{{ t.np_tarjeta_num }}</label>
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                {{ t.np_tarjeta_num }}
+                            </label>
                             <input type="text" id="np-card-num" inputmode="numeric" maxlength="19"
                                 placeholder="4242 4242 4242 4242"
                                 class="nt-input font-mono-kpi w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
                         </div>
                         <div class="sm:col-span-2">
                             <label for="np-card-titular"
-                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{{ t.np_tarjeta_titular }}</label>
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                {{ t.np_tarjeta_titular }}
+                            </label>
                             <input type="text" id="np-card-titular" maxlength="60" placeholder="Nombre del titular"
                                 class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
                         </div>
                         <div>
                             <label for="np-card-exp"
-                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{{ t.np_tarjeta_exp }}</label>
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                {{ t.np_tarjeta_exp }}
+                            </label>
                             <input type="text" id="np-card-exp" maxlength="5" placeholder="12/28"
                                 class="nt-input font-mono-kpi w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
                         </div>
                         <div>
                             <label for="np-card-cvv"
-                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{{ t.np_tarjeta_cvv }}</label>
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                {{ t.np_tarjeta_cvv }}
+                            </label>
                             <input type="text" id="np-card-cvv" inputmode="numeric" maxlength="4" placeholder="123"
                                 class="nt-input font-mono-kpi w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
                         </div>
@@ -576,7 +632,9 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label for="np-pse-banco"
-                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{{ t.np_pse_banco }}</label>
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                {{ t.np_pse_banco }}
+                            </label>
                             <select id="np-pse-banco"
                                 class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
                                 <option value="Bancolombia">Bancolombia</option>
@@ -588,7 +646,9 @@
                         </div>
                         <div>
                             <label for="np-pse-persona"
-                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{{ t.np_pse_persona }}</label>
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                {{ t.np_pse_persona }}
+                            </label>
                             <select id="np-pse-persona"
                                 class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
                                 <option value="Natural">Natural</option>
@@ -597,7 +657,9 @@
                         </div>
                         <div class="sm:col-span-2">
                             <label for="np-pse-doc"
-                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{{ t.np_pse_doc }}</label>
+                                class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                                {{ t.np_pse_doc }}
+                            </label>
                             <input type="text" id="np-pse-doc" inputmode="numeric" maxlength="15"
                                 placeholder="1020304050"
                                 class="nt-input font-mono-kpi w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
@@ -622,7 +684,9 @@
                     </div>
                     <div>
                         <label for="np-nequi-cel"
-                            class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">{{ t.np_nequi_cel }}</label>
+                            class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                            {{ t.np_nequi_cel }}
+                        </label>
                         <input type="text" id="np-nequi-cel" inputmode="numeric" maxlength="10" placeholder="3001234567"
                             class="nt-input font-mono-kpi w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
                     </div>
@@ -635,7 +699,9 @@
                 <!-- Selector de Escenario-->
                 <div>
                     <label
-                        class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">{{ t.np_escenario_titulo }}</label>
+                        class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                        {{ t.np_escenario_titulo }}
+                    </label>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <button type="button" data-novapay-escenario="aprobado"
                             class="px-3 py-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
@@ -694,7 +760,9 @@
                 <div
                     class="p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">{{ t.np_comp_ref }}</span>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">
+                            {{ t.np_comp_ref }}
+                        </span>
                         <span id="novapay-comp-referencia"
                             class="font-mono-kpi text-lg sm:text-xl font-extrabold text-cyan-400 tracking-wide"></span>
                     </div>
@@ -709,26 +777,36 @@
                 <div
                     class="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs">
                     <div>
-                        <span class="text-slate-500 dark:text-slate-400 block">{{ t.np_comp_orden }}</span>
+                        <span class="text-slate-500 dark:text-slate-400 block">
+                            {{ t.np_comp_orden }}
+                        </span>
                         <span id="novapay-comp-orden"
                             class="font-mono-kpi font-bold text-slate-900 dark:text-slate-100"></span>
                     </div>
                     <div>
-                        <span class="text-slate-500 dark:text-slate-400 block">{{ t.np_comp_fecha }}</span>
+                        <span class="text-slate-500 dark:text-slate-400 block">
+                            {{ t.np_comp_fecha }}
+                        </span>
                         <span id="novapay-comp-fecha"
                             class="font-mono-kpi font-semibold text-slate-900 dark:text-slate-100"></span>
                     </div>
                     <div>
-                        <span class="text-slate-500 dark:text-slate-400 block">{{ t.np_comp_metodo }}</span>
+                        <span class="text-slate-500 dark:text-slate-400 block">
+                            {{ t.np_comp_metodo }}
+                        </span>
                         <span id="novapay-comp-metodo" class="font-semibold text-slate-900 dark:text-slate-100"></span>
                     </div>
                     <div>
-                        <span class="text-slate-500 dark:text-slate-400 block">{{ t.np_comp_estado_pago }}</span>
+                        <span class="text-slate-500 dark:text-slate-400 block">
+                            {{ t.np_comp_estado_pago }}
+                        </span>
                         <span id="novapay-comp-estado-pago"
                             class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold"></span>
                     </div>
                     <div class="col-span-2 pt-2 border-t border-slate-200 dark:border-slate-700">
-                        <span class="text-slate-500 dark:text-slate-400 block">{{ t.cart_direccion }}</span>
+                        <span class="text-slate-500 dark:text-slate-400 block">
+                            {{ t.cart_direccion }}
+                        </span>
                         <span id="novapay-comp-direccion" class="font-medium text-slate-800 dark:text-slate-200"></span>
                     </div>
                 </div>
@@ -740,7 +818,9 @@
                     </ul>
                     <div
                         class="px-4 py-3 bg-slate-50 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-700 dark:text-slate-300">{{ t.cart_total }}</span>
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                            {{ t.cart_total }}
+                        </span>
                         <span id="novapay-comp-total"
                             class="font-mono-kpi text-base font-extrabold text-blue-600 dark:text-cyan-400"></span>
                     </div>
@@ -784,7 +864,9 @@
                 </div>
 
                 <div>
-                    <h6 class="font-display text-sm font-bold text-white uppercase tracking-wider mb-3">{{ t.footer_contacto }}</h6>
+                    <h6 class="font-display text-sm font-bold text-white uppercase tracking-wider mb-3">
+                        {{ t.footer_contacto }}
+                    </h6>
                     <ul class="space-y-2.5 text-sm text-slate-400">
                         <li class="flex items-center gap-2.5"><i data-lucide="map-pin"
                                 class="w-4 h-4 text-cyan-400"></i>Calle 50 # 45-20, Medellín, Colombia</li>
@@ -796,7 +878,9 @@
                 </div>
 
                 <div>
-                    <h6 class="font-display text-sm font-bold text-white uppercase tracking-wider mb-3">{{ t.footer_comunidad }}</h6>
+                    <h6 class="font-display text-sm font-bold text-white uppercase tracking-wider mb-3">
+                        {{ t.footer_comunidad }}
+                    </h6>
                     <div class="flex items-center gap-3 mb-4">
                         <a href="#"
                             class="p-2 rounded-lg bg-slate-800/80 text-slate-300 hover:bg-blue-600 hover:text-white transition-colors"
