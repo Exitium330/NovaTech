@@ -2,21 +2,23 @@
 
 Plataforma web integral desarrollada con **Python (Django 4.2)**, **MySQL / MariaDB**, **Tailwind CSS** y **JavaScript nativo (ES6+)** para la tienda de tecnología y laboratorio técnico **NovaTech** *(Proyecto SENA — Ficha 3533840)*.
 
-Integra en un único repositorio un sitio web público dinámico, registro con validaciones en tiempo real, inicio de sesión animado en 2 vistas estilo Google, carrito de compras interactivo con transacciones atómicas en MySQL y tres paneles administrativos diferenciados por rol (`admin`, `empleado` y `cliente`), sin depender del `/admin/` nativo de Django.
+Integra en un único repositorio un sitio web público dinámico, navegación fluida tipo PJAX, soporte bilingüe **ES/EN** (incluido el catálogo), tema claro/oscuro (**Dark Mode**), registro con validaciones en tiempo real, inicio de sesión animado en 2 vistas estilo Google, perfil de usuario con avatar, modales de detalle con zoom, carrito de productos físicos con **NovaPay Sandbox** y transacciones atómicas en MySQL, agendamiento de servicios técnicos con calendario mensual y bloqueo diario, tres paneles administrativos diferenciados por rol (`admin`, `empleado` y `cliente`) y el script entregable [`database.sql`](database.sql), sin depender del `/admin/` nativo de Django.
 
 ---
 
 ## Tabla de Contenidos
 
 1. [Módulos del Sistema](#módulos-del-sistema)
-2. [Herramientas y Stack Tecnológico](#herramientas-y-stack-tecnológico)
-3. [Estructura del Proyecto](#estructura-del-proyecto)
-4. [Guía de Instalación en Windows (XAMPP)](#guía-de-instalación-en-windows-xampp)
-5. [Guía de Instalación en Linux (Linux Mint / Ubuntu / Debian)](#guía-de-instalación-en-linux-linux-mint--ubuntu--debian)
-6. [Credenciales de Prueba (`seed_novatech` / `database.sql`)](#credenciales-de-prueba-seed_novatech--databasesql)
-7. [Mapa de Rutas Principales](#mapa-de-rutas-principales)
-8. [Pruebas Automatizadas y Actualización](#pruebas-automatizadas-y-actualización)
-9. [Solución de Problemas Frecuentes](#solución-de-problemas-frecuentes)
+2. [Funcionalidades Principales y Flujos Clave](#funcionalidades-principales-y-flujos-clave)
+3. [Herramientas y Stack Tecnológico](#herramientas-y-stack-tecnológico)
+4. [Estructura del Proyecto](#estructura-del-proyecto)
+5. [Base de Datos Relacional (`database.sql`)](#base-de-datos-relacional-databasesql)
+6. [Guía de Instalación en Windows (XAMPP)](#guía-de-instalación-en-windows-xampp)
+7. [Guía de Instalación en Linux (Linux Mint / Ubuntu / Debian)](#guía-de-instalación-en-linux-linux-mint--ubuntu--debian)
+8. [Credenciales de Prueba (`seed_novatech` / `database.sql`)](#credenciales-de-prueba-seed_novatech--databasesql)
+9. [Mapa de Rutas Principales](#mapa-de-rutas-principales)
+10. [Pruebas Automatizadas y Actualización](#pruebas-automatizadas-y-actualización)
+11. [Solución de Problemas Frecuentes](#solución-de-problemas-frecuentes)
 
 ---
 
@@ -29,6 +31,22 @@ Integra en un único repositorio un sitio web público dinámico, registro con v
 
 ---
 
+## Funcionalidades Principales y Flujos Clave
+
+* **Identidad Visual, Navegación y Experiencia Bilingüe (`core` + `ui_novatech.js`):**
+  * Logotipo corporativo en `static/img/logo_novatech.png`, navbar superior descongestionada con menú desplegable **Más ▾** (*Quiénes somos* y *Contáctenos*) y navegación fluida tipo **PJAX** sin recarga visual completa.
+  * **Carrusel Hero automático cada 10 segundos** con 3 banners locales (`hero_hardware.jpg`, `hero_laboratorio.jpg`, `hero_experiencia.jpg`) y barra de progreso.
+  * **Modales de detalle con zoom** (`#modalDetalleCatalogo` en `catalogo_preview.js`) activos tanto en `/` como en `/productos/` y `/servicios/`.
+  * **Dark Mode anti-FOUC** persistente en `localStorage` y soporte **ES/EN** en toda la interfaz, incluyendo títulos, categorías, descripciones y duraciones del catálogo mediante `core/i18n.py` y el filtro `|tr_cat:idioma`.
+* **Flujo Diferenciado — Productos Físicos vs. Servicios Técnicos (`ventas` + `novapay_sandbox.js`):**
+  * **Productos físicos:** Se añaden al carrito lateral (`localStorage`), pasan por la pasarela simulada **NovaPay Sandbox** y se procesan vía `POST /ventas/api/crear-pedido/` dentro de `transaction.atomic()` + `select_for_update()` verificando precios y stock reales en MySQL.
+  * **Servicios técnicos (fuera del carrito):** Al pulsar *Agendar servicio*, el cliente diligencia sus datos en `#modalAgendarServicio` (`agendar_servicio.js`), elige modalidad **A domicilio** o **Punto físico** (*Sede Principal NovaTech — Calle 50 # 45-20, Medellín*) y selecciona una fecha libre en el calendario mensual (`CUPO_CITAS_POR_DIA = 1`). Luego pasa por **NovaPay Sandbox**: si el pago falla (`402` / `504`), la cita no se crea ni bloquea el día; si aprueba (`201`), genera códigos únicos `NT-CITA-...` y `NT-PAY-...`. Al cancelar una cita desde Admin/Empleado, el día vuelve a liberarse automáticamente.
+* **Seguridad, Roles y Gestión sin `/admin/` (`usuarios` + `catalogo` + `ventas`):**
+  * Registro con validación en tiempo real + espejo obligatorio en Django + `fetch` de duplicados, login animado en 2 vistas estilo Google y edición de perfil (`/usuarios/perfil/`) con subida de avatar.
+  * Rutas privadas protegidas por `@rol_requerido(...)`, contraseñas con hash `pbkdf2_sha256`, cabeceras `Cache-Control: no-store` para bloquear retroceso post-logout y badge de rol único y limpio en la barra lateral de los paneles.
+
+---
+
 ## Herramientas y Stack Tecnológico
 
 | Categoría | Herramienta / Tecnología | Uso en NovaTech |
@@ -37,7 +55,7 @@ Integra en un único repositorio un sitio web público dinámico, registro con v
 | **Framework Web** | Django `4.2` LTS | Arquitectura MVT, ORM, sesiones, CSRF y endpoints `JsonResponse` |
 | **Base de Datos** | MySQL / MariaDB (`novatech_db`, `utf8mb4`) | Almacenamiento relacional de los 8 modelos de negocio del sistema |
 | **Conector MySQL** | PyMySQL (`1.2.4` en `requirements.txt`) | Driver puro Python registrado mediante `pymysql.install_as_MySQLdb()` |
-| **Procesamiento de Imágenes** | Pillow (`13.0.0`) | Validación y carga de imágenes en `media/productos/` y `media/servicios/` |
+| **Procesamiento de Imágenes** | Pillow (`13.0.0`) | Validación y carga de imágenes en `media/productos/`, `media/servicios/` y `media/perfiles/` |
 | **Estilos y Diseño** | Tailwind CSS v3.4 (Local en `static/js/tailwindcss.js`) + CSS3 (`animaciones.css`) | Sistema de diseño "Modern Tech Store & SaaS" servido localmente para evitar pantalla en blanco o pérdida de estilos sin internet (sin Bootstrap) |
 | **Iconografía y Tipografía** | Lucide Icons (CDN jsDelivr) + Google Fonts | Iconos vectoriales + `Plus Jakarta Sans`, `Inter` y `JetBrains Mono` |
 | **Interactividad Frontend** | Vanilla JS (ES6+, `fetch API`, `localStorage`) | Validaciones en vivo, login 2 vistas, carrito lateral, calendario de citas, NovaPay Sandbox, modales con zoom y navegación fluida PJAX (sin jQuery ni React) |
@@ -53,21 +71,65 @@ Integra en un único repositorio un sitio web público dinámico, registro con v
 
 ```text
 NovaTech/
-├── novatech/               # Configuración central (settings.py, urls.py, __init__.py)
-├── core/                   # Sitio público informativo y MensajeContacto
-├── usuarios/               # Modelo Usuario, Auth en 2 pasos, roles, CRUD y seed_novatech
-├── catalogo/               # CRUD de Categorías, Productos y Servicios + templatetags
-├── ventas/                 # Carrito API transaccional, Pedido/DetallePedido, CitaServicio, NovaPay y 3 Dashboards
-├── templates/              # Plantillas HTML (base_publica.html, base_dashboard.html y apps)
-├── static/                 # CSS3 (animaciones.css), Tailwind local (tailwindcss.js) y Vanilla JS
-├── media/                  # Imágenes reales precargadas (productos/ y servicios/)
-├── database.sql            # Respaldo SQL completo de novatech_db (tablas + datos semilla)
-├── requirements.txt        # Dependencias Python del proyecto
-├── manage.py               # CLI de Django
-├── PRD.md                  # Especificación técnica del proyecto
-├── AGENTS.md               # Reglas de arquitectura y calidad
-└── STATUS.md               # Estado actualizado del proyecto
+├── novatech/                       # Configuración central de Django
+│   ├── __init__.py                 # Registro de PyMySQL como MySQLdb
+│   ├── settings.py                 # MySQL (novatech_db), AUTH_USER_MODEL, TIME_ZONE='America/Bogota'
+│   └── urls.py                     # Enrutador raíz ('', 'usuarios/', 'catalogo/', 'ventas/')
+├── core/                           # Sitio público, contacto e i18n
+│   ├── models.py                   # MensajeContacto
+│   ├── views.py                    # inicio, nosotros, productos, servicios, contacto, cambiar_idioma
+│   ├── i18n.py                     # Diccionarios ES/EN y TRADUCCIONES_CATALOGO_EN
+│   ├── context_processors.py       # Inyección global de idioma, {{ t }} y {{ t_js }}
+│   ├── urls.py / tests.py          # Rutas públicas y suite de pruebas core
+├── usuarios/                       # Autenticación en 2 vistas, roles, perfil y CRUD usuarios
+│   ├── models.py                   # Usuario(AbstractUser): rol, documento, teléfono, dirección, avatar
+│   ├── decorators.py               # @rol_requerido, cabeceras no-cache y redirección por rol
+│   ├── views.py / urls.py / tests.py
+│   └── management/commands/seed_novatech.py  # Carga inicial de usuarios, catálogo y datos semilla
+├── catalogo/                       # Gestión CRUD de Categorías, Productos y Servicios
+│   ├── models.py / views.py / urls.py / tests.py
+│   └── templatetags/formato_moneda.py  # Filtros |cop (moneda COP) y |tr_cat:idioma (ES/EN)
+├── ventas/                         # Carrito API, CitaServicio, NovaPay y Dashboards por rol
+│   ├── models.py                   # Pedido, DetallePedido (snapshot histórico) y CitaServicio
+│   ├── migrations/                 # Migraciones 0001 a 0004 (pedidos, NovaPay y citas técnicas)
+│   └── views.py / urls.py / tests.py
+├── templates/                      # Plantillas HTML por módulo (Tailwind + Jinja/Django)
+│   ├── base_publica.html           # Navbar desplegable, drawer carrito y modales globales (Detalle, Cita, NovaPay)
+│   ├── base_dashboard.html         # Sidebar fijo por rol, controles tema/idioma y salida segura
+│   ├── core/                       # inicio.html, nosotros.html, productos.html, servicios.html, contacto.html
+│   ├── usuarios/                   # registro.html, login.html, mi_perfil.html, gestion_lista.html, gestion_form.html
+│   ├── catalogo/                   # categorias_lista/form.html, productos_lista/form.html, servicios_lista/form.html
+│   └── ventas/                     # dashboard_admin.html, dashboard_empleado.html, dashboard_cliente.html, gestion_ventas.html
+├── static/                         # Recursos estáticos locales (sin dependencia de CDN para estilos)
+│   ├── img/                        # logo_novatech.png, hero_hardware.jpg, hero_laboratorio.jpg, hero_experiencia.jpg
+│   ├── css/animaciones.css         # Transiciones, efecto shake y animaciones de modales
+│   └── js/                         # tailwindcss.js, ui_novatech.js, validaciones_registro.js, login_dos_pasos.js,
+│                                   # carrito.js, catalogo_preview.js, agendar_servicio.js y novapay_sandbox.js
+├── media/                          # Imágenes del catálogo (productos/, servicios/) y avatares locales (perfiles/)
+├── database.sql                    # Script SQL entregable completo (16 tablas, 14 FKs y datos de prueba)
+├── requirements.txt                # Dependencias Python fijadas del proyecto
+├── manage.py                       # CLI de Django
+├── PRD.md                          # Especificación técnica y alcance del proyecto
+├── AGENTS.md                       # Normas de arquitectura, seguridad, calidad y Git
+└── STATUS.md                       # Estado actualizado y mapa de avance
 ```
+
+---
+
+## Base de Datos Relacional (`database.sql`)
+
+El script [`database.sql`](database.sql) crea e inicializa el esquema **`novatech_db`** en MySQL / MariaDB (`InnoDB`, `utf8mb4_unicode_ci`) con **16 tablas en total** (**8 tablas de negocio** + 8 tablas internas de soporte de Django), **14 llaves foráneas (`FOREIGN KEY`)** y datos de prueba listos para usar (sin sesiones activas en `django_session`):
+
+| Tabla de negocio | Propósito principal | Relaciones (`FOREIGN KEY`) clave |
+| :--- | :--- | :--- |
+| `usuarios_usuario` | Usuarios y roles (`admin`, `empleado`, `cliente`), avatar y datos de contacto | — *(identidad única por `username`, `email` y `documento`)* |
+| `catalogo_categoria` | Categorías de hardware y periféricos | — *(referenciada por productos)* |
+| `catalogo_producto` | Productos físicos, precio, stock e imagen | `categoria_id` → `catalogo_categoria(id)` |
+| `catalogo_servicio` | Servicios técnicos especializados, tarifa y duración estimada | — *(referenciada por detalles y citas)* |
+| `ventas_pedido` | Cabecera de pedidos de productos, dirección y estado de pago NovaPay | `cliente_id` → `usuarios_usuario(id)` |
+| `ventas_detallepedido` | Ítems por pedido con `nombre_item_snapshot` y `precio_unitario` histórico | `pedido_id` → `ventas_pedido(id)`, `producto_id` / `servicio_id` |
+| `ventas_citaservicio` | Citas técnicas agendadas (`domicilio` / `tienda`), fecha y pago NovaPay | `servicio_id` → `catalogo_servicio(id)`, `cliente_id` → `usuarios_usuario(id)` |
+| `core_mensajecontacto` | Mensajes enviados desde el formulario público *Contáctenos* | — *(gestionados desde Admin / Empleado)* |
 
 ---
 
