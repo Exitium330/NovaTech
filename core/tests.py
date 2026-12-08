@@ -157,12 +157,107 @@ class SitioPublicoCoreTests(TestCase):
         self.assertIn(self.producto_activo.descripcion, html)
         self.assertIn(self.servicio_activo.nombre, html)
         self.assertIn(self.servicio_activo.duracion_estimada, html)
-        # Carga de módulos JS en base_publica, pasarela NovaPay Sandbox fuera de <main> y data-imagen
+        # Carga de módulos JS en base_publica, modales fuera de <main> y data-imagen / data-agendar-servicio
+        self.assertIn('id="modalAgendarServicio"', html)
+        self.assertGreater(html.index('id="modalAgendarServicio"'), html.index('</main>'))
         self.assertIn('id="modalNovaPaySandbox"', html)
         self.assertGreater(html.index('id="modalNovaPaySandbox"'), html.index('</main>'))
-        self.assertIn('novapay_sandbox.js?v=9.0', html)
+        self.assertIn('agendar_servicio.js?v=12.0', html)
+        self.assertIn('novapay_sandbox.js?v=12.0', html)
         self.assertIn('carrito.js?v=9.0', html)
-        self.assertIn('catalogo_preview.js?v=8.2', html)
+        self.assertIn('catalogo_preview.js?v=12.0', html)
+        self.assertIn('data-agendar-servicio', html)
         self.assertIn('data-imagen=', html)
         self.assertIn('data-imagen=', self.client.get(reverse('core:productos')).content.decode('utf-8'))
-        self.assertIn('data-imagen=', self.client.get(reverse('core:servicios')).content.decode('utf-8'))
+        serv_html = self.client.get(reverse('core:servicios')).content.decode('utf-8')
+        self.assertIn('data-imagen=', serv_html)
+        self.assertIn('data-agendar-servicio', serv_html)
+
+    def test_paso10_logo_y_navbar_desplegable(self):
+        resp = self.client.get(reverse('core:inicio'))
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode('utf-8')
+        self.assertIn('img/logo_novatech.png', html)
+        self.assertIn('ui_novatech.js?v=10.1', html)
+        self.assertIn('data-nt-dropdown', html)
+        self.assertIn('data-nt-dropdown-toggle', html)
+        self.assertIn('data-nt-dropdown-menu', html)
+        self.assertIn('Quiénes somos', html)
+        self.assertIn('Contáctenos', html)
+        self.assertIn('hero_hardware.jpg', html)
+        self.assertIn('hero_laboratorio.jpg', html)
+        self.assertIn('hero_experiencia.jpg', html)
+        self.assertIn('data-interval="10000"', html)
+        self.assertNotIn('{{', html)
+
+    def test_modal_detalle_en_productos_y_servicios_como_cliente(self):
+        from usuarios.models import Usuario
+
+        cliente = Usuario.objects.create_user(
+            username='cli_modal',
+            email='cli_modal@novatech.com',
+            password='Password123@',
+            first_name='Cliente',
+            last_name='Modal',
+            documento='800100200',
+            telefono='3004445566',
+            direccion='Medellín',
+            rol=Usuario.ROL_CLIENTE,
+        )
+        self.client.force_login(cliente)
+
+        for ruta, nombre in (
+            ('core:productos', self.producto_activo.nombre),
+            ('core:servicios', self.servicio_activo.nombre),
+        ):
+            resp = self.client.get(reverse(ruta))
+            self.assertEqual(resp.status_code, 200)
+            html = resp.content.decode('utf-8')
+            self.assertIn('id="modalDetalleCatalogo"', html)
+            self.assertIn('data-detalle-card', html)
+            self.assertIn('data-detalle-trigger', html)
+            self.assertIn('catalogo_preview.js?v=12.0', html)
+            self.assertIn(nombre, html)
+
+    def test_traduccion_catalogo_productos_y_servicios_en_ingles(self):
+        cat_perif = Categoria.objects.create(nombre='Periféricos', is_active=True)
+        Producto.objects.create(
+            categoria=cat_perif,
+            nombre='Monitor IPS 27" QHD 144Hz',
+            descripcion='Resolución 2560x1440, bordes ultrafinos, entrada HDMI/DisplayPort y filtro azul.',
+            precio=Decimal('760000.00'),
+            stock=5,
+            is_active=True,
+        )
+        Servicio.objects.create(
+            nombre='Mantenimiento Preventivo Completo',
+            descripcion='Limpieza interna ultrasónica, cambio de pasta térmica de alto rendimiento y diagnóstico.',
+            tarifa=Decimal('95000.00'),
+            duracion_estimada='2 horas',
+            is_active=True,
+        )
+
+        # Cambiar idioma de sesión a inglés
+        self.client.get(reverse('core:cambiar_idioma') + '?idioma=en')
+
+        resp_inicio = self.client.get(reverse('core:inicio'))
+        self.assertEqual(resp_inicio.status_code, 200)
+        self.assertContains(resp_inicio, 'Complete Preventive Maintenance')
+        self.assertContains(resp_inicio, '2 hours')
+        self.assertContains(resp_inicio, '27&quot; QHD 144Hz IPS Monitor')
+        self.assertContains(resp_inicio, 'Peripherals')
+
+        resp_prod = self.client.get(reverse('core:productos'))
+        self.assertContains(resp_prod, '2560x1440 resolution, ultra-thin bezels')
+
+        resp_serv = self.client.get(reverse('core:servicios'))
+        self.assertContains(
+            resp_serv,
+            'Ultrasonic internal cleaning, high-performance thermal paste replacement, and diagnostics.',
+        )
+
+        # Volver a español restaura textos originales
+        self.client.get(reverse('core:cambiar_idioma') + '?idioma=es')
+        resp_es = self.client.get(reverse('core:servicios'))
+        self.assertContains(resp_es, 'Mantenimiento Preventivo Completo')
+        self.assertContains(resp_es, '2 horas')

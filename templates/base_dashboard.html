@@ -55,12 +55,9 @@
         <!-- Sidebar Lateral Fijo (#0B0F19) -->
         <aside id="dashboardSidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-[#0B0F19] text-slate-300 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out border-r border-slate-800/80">
             <div class="px-5 py-4 border-b border-slate-800/80 space-y-2.5">
-                <a href="{% url 'core:inicio' %}" data-no-pjax class="flex items-center gap-2.5">
-                    <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="40" height="40" rx="10" fill="#2563EB"/>
-                        <path d="M11 28V12L21 24V12" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M25 14H31M28 14V28" stroke="#06B6D4" stroke-width="3.2" stroke-linecap="round"/>
-                    </svg>
+                <a href="{% url 'core:inicio' %}" data-no-pjax class="flex items-center gap-2.5 group">
+                    <img src="{% static 'img/logo_novatech.png' %}" alt="NovaTech"
+                        class="w-9 h-9 rounded-xl object-cover shadow-sm ring-1 ring-cyan-400/25 transition-transform duration-200 group-hover:scale-105">
                     <span class="font-display text-xl font-extrabold tracking-tight text-white">
                         Nova<span class="text-cyan-400">Tech</span>
                     </span>
@@ -145,7 +142,7 @@
                     </div>
                     <div class="min-w-0 flex-1">
                         <div class="text-xs font-semibold text-white truncate">{{ request.user.get_full_name|default:request.user.username }}</div>
-                        <div class="text-[11px] text-slate-400 truncate">{{ request.user.get_rol_display }}</div>
+                        <div class="text-[11px] text-slate-400 truncate">{{ request.user.email }}</div>
                     </div>
                 </a>
                 <form method="post" action="{% url 'usuarios:logout' %}">
@@ -197,13 +194,6 @@
                     <a href="{% url 'usuarios:mi_perfil' %}" class="flex items-center gap-2.5 pl-1 group" title="{{ t.side_mi_perfil }}">
                         <div class="hidden sm:block text-right">
                             <div class="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-tight group-hover:text-blue-600 dark:group-hover:text-cyan-400 transition-colors">{{ request.user.get_full_name|default:request.user.username }}</div>
-                            {% if request.user.rol == 'admin' %}
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">{{ request.user.get_rol_display }}</span>
-                            {% elif request.user.rol == 'empleado' %}
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">{{ request.user.get_rol_display }}</span>
-                            {% else %}
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800">{{ request.user.get_rol_display }}</span>
-                            {% endif %}
                         </div>
                         <div class="w-9 h-9 aspect-square rounded-full overflow-hidden shrink-0 border-2 border-slate-200 dark:border-slate-700 group-hover:border-blue-500 dark:group-hover:border-cyan-400 {% if request.user.rol == 'admin' %}bg-gradient-to-br from-blue-600 to-indigo-600{% elif request.user.rol == 'empleado' %}bg-gradient-to-br from-emerald-600 to-teal-500{% else %}bg-gradient-to-br from-cyan-500 to-violet-600{% endif %} flex items-center justify-center transition-colors">
                             {% if request.user.avatar %}
@@ -236,7 +226,7 @@
     </div>
 
     {{ t_js|json_script:"nt-i18n-js" }}
-    <script src="{% static 'js/ui_novatech.js' %}?v=8.1"></script>
+    <script src="{% static 'js/ui_novatech.js' %}?v=10.1"></script>
     <script src="{% static 'js/catalogo_preview.js' %}?v=6.1"></script>
     {% block extra_js %}{% endblock %}
 </body>

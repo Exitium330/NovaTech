@@ -1,14 +1,16 @@
 import json
+from datetime import timedelta
 from decimal import Decimal
 
 from django.test import Client, TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from catalogo.models import Categoria, Producto, Servicio
 from core.models import MensajeContacto
 from usuarios.models import Usuario
 
-from .models import DetallePedido, Pedido
+from .models import CitaServicio, DetallePedido, Pedido
 
 
 class VentasCarritoDashboardsTests(TestCase):
@@ -375,3 +377,153 @@ class VentasCarritoDashboardsTests(TestCase):
         self.assertEqual(resp_cli.status_code, 200)
         self.assertContains(resp_cli, data_pse['referencia_pago'])
         self.assertContains(resp_cli, 'PSE Simulado')
+
+    def test_api_citas_disponibilidad_agendamiento_bloqueo_y_cancelacion(self):
+        url_disp = reverse('ventas:api_citas_disponibilidad')
+        url_agendar = reverse('ventas:api_citas_agendar')
+        hoy = timezone.localdate()
+        dia_1 = hoy + timedelta(days=1)
+        dia_2 = hoy + timedelta(days=2)
+        mes_d1 = f'{dia_1.year:04d}-{dia_1.month:02d}'
+
+        # 1. Rechaza fecha pasada y domicilio sin dirección válida
+        resp_pasada = self.client.post(
+            url_agendar,
+            data=json.dumps({
+                'servicio_id': self.servicio.pk,
+                'nombre_cliente': 'Laura Gómez',
+                'correo_cliente': 'laura@novatech.com',
+                'telefono_cliente': '3001234567',
+                'modalidad': 'domicilio',
+                'direccion': 'Calle 10 # 20-30',
+                'fecha_cita': (hoy - timedelta(days=1)).isoformat(),
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp_pasada.status_code, 400)
+
+        resp_sin_dir = self.client.post(
+            url_agendar,
+            data=json.dumps({
+                'servicio_id': self.servicio.pk,
+                'nombre_cliente': 'Laura Gómez',
+                'correo_cliente': 'laura@novatech.com',
+                'telefono_cliente': '3001234567',
+                'modalidad': 'domicilio',
+                'direccion': '12',
+                'fecha_cita': dia_1.isoformat(),
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp_sin_dir.status_code, 400)
+
+        # 1b. Pago rechazado en NovaPay Sandbox (402) NO crea cita ni bloquea día
+        resp_rech = self.client.post(
+            url_agendar,
+            data=json.dumps({
+                'servicio_id': self.servicio.pk,
+                'nombre_cliente': 'Laura Gómez',
+                'correo_cliente': 'laura@novatech.com',
+                'telefono_cliente': '3001234567',
+                'modalidad': 'domicilio',
+                'direccion': 'Calle 10 # 20-30, Medellín',
+                'fecha_cita': dia_1.isoformat(),
+                'metodo_pago': 'tarjeta',
+                'escenario_pago': 'rechazado',
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp_rech.status_code, 402)
+        self.assertEqual(resp_rech.json()['codigo'], 'NP-402')
+        self.assertEqual(CitaServicio.objects.count(), 0)
+        self.assertNotIn(dia_1.isoformat(), self.client.get(url_disp, {'mes': mes_d1}).json()['dias_bloqueados'])
+
+        # 2. Agenda cita válida a domicilio con pago aprobado -> 201, referencia NT-PAY- y bloquea ese día
+        self.client.force_login(self.cliente)
+        resp_ok1 = self.client.post(
+            url_agendar,
+            data=json.dumps({
+                'servicio_id': self.servicio.pk,
+                'nombre_cliente': 'Cliente Ventas',
+                'correo_cliente': self.cliente.email,
+                'telefono_cliente': '3023334455',
+                'modalidad': 'domicilio',
+                'direccion': 'Carrera 43A # 14-30, Medellín',
+                'fecha_cita': dia_1.isoformat(),
+                'observaciones': 'Portátil lento al iniciar',
+                'metodo_pago': 'nequi',
+                'escenario_pago': 'aprobado',
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp_ok1.status_code, 201)
+        data_ok1 = resp_ok1.json()
+        self.assertTrue(data_ok1['codigo_cita'].startswith('NT-CITA-'))
+        self.assertTrue(data_ok1['referencia_pago'].startswith('NT-PAY-'))
+        self.assertEqual(data_ok1['metodo_pago'], Pedido.METODO_NEQUI)
+
+        resp_disp = self.client.get(url_disp, {'mes': mes_d1})
+        self.assertEqual(resp_disp.status_code, 200)
+        self.assertIn(dia_1.isoformat(), resp_disp.json()['dias_bloqueados'])
+
+        # 3. Intentar agendar otra cita en el mismo día bloqueado -> 409
+        resp_conflict = self.client.post(
+            url_agendar,
+            data=json.dumps({
+                'servicio_id': self.servicio.pk,
+                'nombre_cliente': 'Otro Usuario',
+                'correo_cliente': 'otro@novatech.com',
+                'telefono_cliente': '3112223344',
+                'modalidad': 'tienda',
+                'fecha_cita': dia_1.isoformat(),
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp_conflict.status_code, 409)
+        self.assertEqual(resp_conflict.json()['codigo'], 'DIA_BLOQUEADO')
+        self.assertEqual(CitaServicio.objects.count(), 1)
+
+        # 4. Agendar otro día en punto físico (tienda) asigna dirección física de tienda
+        resp_ok2 = self.client.post(
+            url_agendar,
+            data=json.dumps({
+                'servicio_id': self.servicio.pk,
+                'nombre_cliente': 'Cliente Ventas',
+                'correo_cliente': self.cliente.email,
+                'telefono_cliente': '3023334455',
+                'modalidad': 'tienda',
+                'fecha_cita': dia_2.isoformat(),
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp_ok2.status_code, 201)
+        self.assertEqual(resp_ok2.json()['direccion'], CitaServicio.DIRECCION_TIENDA_FISICA)
+
+        # 5. Cliente ve sus citas y NO puede cambiar estado; Empleado cancela y libera día_1
+        resp_cli = self.client.get(reverse('ventas:dashboard_cliente'))
+        self.assertContains(resp_cli, 'Mis Citas Técnicas')
+        self.assertContains(resp_cli, data_ok1['codigo_cita'])
+
+        cita_1_id = data_ok1['cita_id']
+        resp_forbid = self.client.post(
+            reverse('ventas:cambiar_estado_cita', args=[cita_1_id]),
+            {'estado': CitaServicio.ESTADO_CANCELADA},
+            follow=True,
+        )
+        self.assertContains(resp_forbid, 'No tienes permisos para acceder a esa sección')
+
+        self.client.force_login(self.empleado)
+        resp_emp = self.client.get(reverse('ventas:dashboard_empleado'))
+        self.assertContains(resp_emp, 'Agenda de Citas Técnicas')
+        self.assertContains(resp_emp, data_ok1['codigo_cita'])
+
+        self.client.post(
+            reverse('ventas:cambiar_estado_cita', args=[cita_1_id]),
+            {'estado': CitaServicio.ESTADO_CANCELADA},
+        )
+        resp_disp_post = self.client.get(url_disp, {'mes': mes_d1})
+        self.assertNotIn(dia_1.isoformat(), resp_disp_post.json()['dias_bloqueados'])
+
+        # Admin también visualiza la agenda
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(reverse('ventas:dashboard_admin')), 'Agenda de Citas Técnicas')

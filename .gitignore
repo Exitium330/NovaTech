@@ -26,3 +26,6 @@ media/perfiles/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Documentos locales de estudio y sustentación (no subir a GitHub)
+GUIA_SUSTENTACION_NOVATECH.md

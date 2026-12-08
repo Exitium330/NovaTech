@@ -128,3 +128,101 @@ class DetallePedido(models.Model):
 
     def __str__(self):
         return f'{self.nombre_item_snapshot} x{self.cantidad} (${self.subtotal})'
+
+
+class CitaServicio(models.Model):
+    """Reserva o cita agendada para un servicio técnico (a domicilio o en punto físico)."""
+
+    MODALIDAD_DOMICILIO = 'domicilio'
+    MODALIDAD_TIENDA = 'tienda'
+    MODALIDAD_CHOICES = [
+        (MODALIDAD_DOMICILIO, 'A domicilio'),
+        (MODALIDAD_TIENDA, 'Punto físico (tienda)'),
+    ]
+
+    ESTADO_PENDIENTE = 'pendiente'
+    ESTADO_CONFIRMADA = 'confirmada'
+    ESTADO_COMPLETADA = 'completada'
+    ESTADO_CANCELADA = 'cancelada'
+    ESTADO_CHOICES = [
+        (ESTADO_PENDIENTE, 'Pendiente'),
+        (ESTADO_CONFIRMADA, 'Confirmada'),
+        (ESTADO_COMPLETADA, 'Completada'),
+        (ESTADO_CANCELADA, 'Cancelada'),
+    ]
+
+    ESTADOS_QUE_BLOQUEAN = (
+        ESTADO_PENDIENTE,
+        ESTADO_CONFIRMADA,
+        ESTADO_COMPLETADA,
+    )
+    CUPO_CITAS_POR_DIA = 1
+    DIRECCION_TIENDA_FISICA = 'Punto físico NovaTech — Calle 50 # 45-20, Medellín'
+
+    codigo_cita = models.CharField('código de cita', max_length=24, unique=True, db_index=True)
+    servicio = models.ForeignKey(
+        'catalogo.Servicio',
+        on_delete=models.PROTECT,
+        related_name='citas',
+        verbose_name='servicio',
+    )
+    cliente = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='citas_servicios',
+        verbose_name='cliente',
+    )
+    nombre_cliente = models.CharField('nombre completo', max_length=80)
+    correo_cliente = models.EmailField('correo electrónico', max_length=80)
+    telefono_cliente = models.CharField('teléfono', max_length=12)
+    modalidad = models.CharField(
+        'modalidad de atención',
+        max_length=15,
+        choices=MODALIDAD_CHOICES,
+        default=MODALIDAD_DOMICILIO,
+    )
+    direccion = models.CharField('dirección o sede', max_length=160)
+    fecha_cita = models.DateField('fecha de la cita', db_index=True)
+    observaciones = models.TextField('observaciones del equipo', blank=True, default='')
+    tarifa_snapshot = models.DecimalField(
+        'tarifa acordada',
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal('0.00'),
+    )
+    metodo_pago = models.CharField(
+        'método de pago',
+        max_length=20,
+        choices=Pedido.METODO_PAGO_CHOICES,
+        default=Pedido.METODO_TARJETA,
+    )
+    estado_pago = models.CharField(
+        'estado de pago',
+        max_length=25,
+        choices=Pedido.ESTADO_PAGO_CHOICES,
+        default=Pedido.PAGO_APROBADO,
+    )
+    referencia_pago = models.CharField(
+        'referencia de pago',
+        max_length=32,
+        blank=True,
+        default='',
+        db_index=True,
+    )
+    estado = models.CharField(
+        'estado',
+        max_length=20,
+        choices=ESTADO_CHOICES,
+        default=ESTADO_PENDIENTE,
+    )
+    created_at = models.DateTimeField('fecha de registro', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Cita de Servicio'
+        verbose_name_plural = 'Citas de Servicios'
+        ordering = ['fecha_cita', '-created_at']
+
+    def __str__(self):
+        return f'{self.codigo_cita} — {self.servicio.nombre} ({self.fecha_cita})'

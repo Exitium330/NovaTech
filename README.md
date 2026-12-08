@@ -22,10 +22,10 @@ Integra en un único repositorio un sitio web público dinámico, registro con v
 
 ## Módulos del Sistema
 
-* **`core` (Sitio Público Informativo):** Inicio con slider hero de 3 diapositivas, Quiénes somos, catálogo dinámico de productos con filtros por categoría y búsqueda, catálogo de servicios técnicos y formulario de Contáctenos persistido en MySQL.
-* **`usuarios` (Autenticación, Roles y Gestión):** Modelo personalizado `Usuario` (`AbstractUser`), registro con validación en tiempo real + espejo backend, consulta en vivo de correo/usuario duplicado (`fetch`), login animado en 2 pasos estilo Google, seguridad anti-caché y anti-retroceso al cerrar sesión, decoradores `@rol_requerido` y CRUD administrativo de usuarios y clientes.
+* **`core` (Sitio Público e Internacionalización):** Inicio con slider hero de 3 diapositivas (cambio automático cada 10 s), Quiénes somos, catálogo dinámico de productos con filtros/búsqueda, catálogo de servicios técnicos, modales con zoom, cambio de idioma **ES/EN** (incluyendo títulos y descripciones del catálogo con `|tr_cat:idioma`), Dark Mode y formulario de Contáctenos persistido en MySQL.
+* **`usuarios` (Autenticación, Roles y Gestión):** Modelo personalizado `Usuario` (`AbstractUser`), registro con validación en tiempo real + espejo backend, consulta en vivo de correo/usuario duplicado (`fetch`), login animado en 2 pasos estilo Google, edición de perfil (`/usuarios/perfil/`) con avatar, seguridad anti-caché y anti-retroceso al cerrar sesión, decoradores `@rol_requerido` y CRUD administrativo de usuarios y clientes.
 * **`catalogo` (Gestión de Inventario):** CRUD completo de categorías, productos y servicios con validación de imágenes (`Pillow`), vista previa instantánea y control de stock/disponibilidad para empleados.
-* **`ventas` (Carrito JS, Pedidos y Dashboards):** Slide-over drawer en JavaScript nativo (`localStorage`), endpoint transaccional `POST /ventas/api/crear-pedido/` (`transaction.atomic` + `select_for_update`), devolución automática de stock al cancelar/eliminar pedidos, Dashboard Admin con KPIs y gráficos `Chart.js`, Dashboard Empleado operativo y Dashboard Cliente con historial y edición de perfil.
+* **`ventas` (Carrito, Agendamiento de Citas, NovaPay y Dashboards):** Carrito lateral para productos físicos (`localStorage` + `POST /ventas/api/crear-pedido/` con `transaction.atomic` y `select_for_update`), agendamiento de servicios técnicos fuera del carrito con formulario de modalidad (*a domicilio* / *punto físico*), calendario mensual interactivo con bloqueo diario (`CitaServicio` + `/ventas/api/citas/disponibilidad/` + `/ventas/api/citas/agendar/`), pasarela simulada **NovaPay Sandbox** y tres dashboards operativos (`admin`, `empleado`, `cliente`).
 
 ---
 
@@ -35,12 +35,12 @@ Integra en un único repositorio un sitio web público dinámico, registro con v
 | :--- | :--- | :--- |
 | **Lenguaje Backend** | Python 3 (3.10+ / 3.13) | Lógica de servidor y scripts de gestión |
 | **Framework Web** | Django `4.2` LTS | Arquitectura MVT, ORM, sesiones, CSRF y endpoints `JsonResponse` |
-| **Base de Datos** | MySQL / MariaDB (`novatech_db`, `utf8mb4`) | Almacenamiento relacional de los 7 modelos del sistema |
+| **Base de Datos** | MySQL / MariaDB (`novatech_db`, `utf8mb4`) | Almacenamiento relacional de los 8 modelos de negocio del sistema |
 | **Conector MySQL** | PyMySQL (`1.2.4` en `requirements.txt`) | Driver puro Python registrado mediante `pymysql.install_as_MySQLdb()` |
 | **Procesamiento de Imágenes** | Pillow (`13.0.0`) | Validación y carga de imágenes en `media/productos/` y `media/servicios/` |
 | **Estilos y Diseño** | Tailwind CSS v3.4 (Local en `static/js/tailwindcss.js`) + CSS3 (`animaciones.css`) | Sistema de diseño "Modern Tech Store & SaaS" servido localmente para evitar pantalla en blanco o pérdida de estilos sin internet (sin Bootstrap) |
 | **Iconografía y Tipografía** | Lucide Icons (CDN jsDelivr) + Google Fonts | Iconos vectoriales + `Plus Jakarta Sans`, `Inter` y `JetBrains Mono` |
-| **Interactividad Frontend** | Vanilla JS (ES6+, `fetch API`, `localStorage`) | Validaciones en vivo, login 2 vistas, carrito lateral, modales y navegación fluida PJAX (sin jQuery ni React) |
+| **Interactividad Frontend** | Vanilla JS (ES6+, `fetch API`, `localStorage`) | Validaciones en vivo, login 2 vistas, carrito lateral, calendario de citas, NovaPay Sandbox, modales con zoom y navegación fluida PJAX (sin jQuery ni React) |
 | **Gráficas Estadísticas** | Chart.js `4.4.3` (CDN) | Gráficos dinámicos de pedidos por estado y top productos/servicios vendidos |
 | **Gestión Local de BD** | XAMPP / phpMyAdmin y `mysqldump` | Administración visual en Windows y respaldo relacional en `database.sql` |
 | **Entorno y Control de Versiones** | Python `venv`, Git y GitHub | Aislamiento de dependencias y despliegue multiplataforma |
@@ -57,7 +57,7 @@ NovaTech/
 ├── core/                   # Sitio público informativo y MensajeContacto
 ├── usuarios/               # Modelo Usuario, Auth en 2 pasos, roles, CRUD y seed_novatech
 ├── catalogo/               # CRUD de Categorías, Productos y Servicios + templatetags
-├── ventas/                 # Carrito API transaccional, Pedido/DetallePedido y 3 Dashboards
+├── ventas/                 # Carrito API transaccional, Pedido/DetallePedido, CitaServicio, NovaPay y 3 Dashboards
 ├── templates/              # Plantillas HTML (base_publica.html, base_dashboard.html y apps)
 ├── static/                 # CSS3 (animaciones.css), Tailwind local (tailwindcss.js) y Vanilla JS
 ├── media/                  # Imágenes reales precargadas (productos/ y servicios/)
@@ -195,21 +195,23 @@ sudo systemctl enable --now mariadb
 
 ## Mapa de Rutas Principales
 
-* **Sitio Público (`core`):** `/`, `/nosotros/`, `/productos/`, `/servicios/`, `/contacto/`
-* **Autenticación y Usuarios (`usuarios`):** `/usuarios/registro/`, `/usuarios/login/`, `/usuarios/logout/`, `/usuarios/gestion/`
+* **Sitio Público (`core`):** `/`, `/nosotros/`, `/productos/`, `/servicios/`, `/contacto/`, `/cambiar-idioma/`
+* **Autenticación y Usuarios (`usuarios`):** `/usuarios/registro/`, `/usuarios/login/`, `/usuarios/logout/`, `/usuarios/perfil/`, `/usuarios/gestion/`
 * **APIs JSON (`fetch`):**
   * `GET /usuarios/api/verificar-correo/?email=...`
   * `GET /usuarios/api/verificar-username/?username=...`
   * `POST /usuarios/api/verificar-usuario/`
   * `POST /ventas/api/crear-pedido/`
+  * `GET /ventas/api/citas/disponibilidad/?mes=YYYY-MM`
+  * `POST /ventas/api/citas/agendar/`
 * **Catálogo (`catalogo`):** `/catalogo/categorias/`, `/catalogo/productos/`, `/catalogo/servicios/`
-* **Ventas y Dashboards (`ventas`):** `/ventas/dashboard/admin/`, `/ventas/dashboard/empleado/`, `/ventas/dashboard/cliente/`, `/ventas/gestion/`
+* **Ventas, Citas y Dashboards (`ventas`):** `/ventas/dashboard/admin/`, `/ventas/dashboard/empleado/`, `/ventas/dashboard/cliente/`, `/ventas/gestion/`, `POST /ventas/citas/<id>/estado/`
 
 ---
 
 ## Pruebas Automatizadas y Actualización
 
-Para ejecutar la suite completa de **15 pruebas** (autenticación, seguridad anti-caché post-logout, sitio público, CRUD con imágenes y transacciones de pedidos):
+Para ejecutar la suite completa de **26 pruebas** (autenticación, seguridad anti-caché post-logout, sitio público, i18n catálogo, CRUD con imágenes, transacciones de pedidos y citas técnicas con calendario):
 
 ```bash
 python manage.py test usuarios core catalogo ventas -v 2

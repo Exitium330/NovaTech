@@ -2,7 +2,15 @@ from decimal import Decimal, InvalidOperation
 
 from django import template
 
+from core.i18n import traducir_catalogo
+
 register = template.Library()
+
+
+@register.filter(name='tr_cat')
+def filtro_traducir_catalogo(valor, idioma='es'):
+    """Traduce dinámicamente textos del catálogo según el idioma activo en sesión."""
+    return traducir_catalogo(valor, idioma=idioma)
 
 
 @register.filter(name='cop')

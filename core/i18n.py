@@ -1,5 +1,7 @@
 """Diccionario centralizado de traducciones ES / EN y utilidades de idioma para NovaTech."""
 
+import re
+
 IDIOMAS_VALIDOS = ('es', 'en')
 IDIOMA_DEFECTO = 'es'
 SESSION_KEY_IDIOMA = 'idioma'
@@ -19,6 +21,12 @@ TRADUCCIONES = {
         'nav_registrarse': 'Registrarse',
         'nav_ingresar': 'Ingresar',
         'nav_menu_abrir': 'Mostrar menú',
+        'nav_mas': 'Más',
+        'nav_empresa_desc': 'Nuestra historia y laboratorio',
+        'nav_contacto_desc': 'Soporte y punto físico',
+        'nav_preferencias': 'Preferencias',
+        'nav_tema_lbl': 'Apariencia',
+        'nav_cuenta_lbl': 'Mi Cuenta',
         'site_title_default': 'NovaTech — Tecnología y Soporte Especializado',
 
         # Navegación dashboard
@@ -505,6 +513,58 @@ TRADUCCIONES = {
         'lbl_referencia_pago': 'Referencia NovaPay',
         'pago_est_aprobado': 'Aprobado',
         'pago_est_pendiente': 'Pendiente verif.',
+
+        # Agendamiento y Calendario de Citas Técnicas (Pasos 11-12)
+        'cita_cli_titulo': 'Mis Citas Técnicas',
+        'cita_cli_sub': 'Servicios programados a domicilio o en nuestro punto físico.',
+        'cita_cli_vacio': 'Aún no tienes citas agendadas.',
+        'cita_agenda_titulo': 'Agenda de Citas Técnicas',
+        'cita_agenda_sub': 'Al cancelar una cita, ese día vuelve a quedar disponible en el calendario.',
+        'cita_agenda_vacio': 'No hay citas de servicios registradas aún.',
+        'cita_col_codigo': 'Código',
+        'cita_col_servicio': 'Servicio',
+        'cita_col_fecha': 'Fecha Cita',
+        'cita_col_modalidad': 'Modalidad / Lugar',
+        'cita_col_estado': 'Estado',
+        'cita_mod_domicilio': 'A domicilio',
+        'cita_mod_tienda': 'Punto físico (tienda)',
+        'cita_est_pendiente': 'Pendiente',
+        'cita_est_confirmada': 'Confirmada',
+        'cita_est_completada': 'Completada',
+        'cita_est_cancelada': 'Cancelada',
+        'cita_modal_titulo': 'Agendar Servicio Técnico',
+        'cita_modal_sub': 'Completa tus datos, elige modalidad y selecciona un día disponible.',
+        'cita_lbl_nombre': 'Nombre completo',
+        'cita_lbl_correo': 'Correo electrónico',
+        'cita_lbl_telefono': 'Teléfono de contacto',
+        'cita_lbl_modalidad': '¿Cómo deseas recibir el servicio?',
+        'cita_lbl_domicilio_desc': 'Un técnico va hasta tu dirección',
+        'cita_lbl_tienda_desc': 'Calle 50 # 45-20, Medellín',
+        'cita_lbl_direccion': 'Dirección para el domicilio',
+        'cita_ph_direccion': 'Ej. Calle 50 # 45-20, Apto 301',
+        'cita_lbl_calendario': 'Selecciona el día disponible',
+        'cita_lbl_obs': 'Observaciones del equipo (opcional)',
+        'cita_ph_obs': 'Ej. Portátil lento, ruido en ventilador o cambio a SSD...',
+        'cita_leg_disponible': 'Disponible',
+        'cita_leg_bloqueado': 'Ocupado / Bloqueado',
+        'cita_leg_seleccionado': 'Seleccionado',
+        'cita_sin_fecha': 'Selecciona un día disponible en el calendario.',
+        'cita_btn_confirmar': 'Confirmar cita',
+        'cita_btn_enviando': 'Agendando cita...',
+        'cita_ok_titulo': '¡Cita Técnica Agendada!',
+        'cita_ok_sub': 'Hemos reservado tu fecha exclusiva en el calendario NovaTech.',
+        'cita_ok_pago_nota': 'Puedes pagar al momento de la atención en tienda o domicilio.',
+        'cita_btn_mis_citas': 'Ver en Mi Panel',
+        'cita_btn_agendar': 'Agendar',
+        'cita_btn_agendar_modal': 'Agendar y pagar servicio',
+        'cita_btn_continuar_pago': 'Continuar al pago',
+        'cita_err_campos': 'Completa nombre (2-80), correo válido, teléfono (7-12 dígitos) y dirección si es a domicilio.',
+        'cita_err_fecha': 'Selecciona un día disponible en el calendario.',
+        'cita_mes_anterior': 'Mes anterior',
+        'cita_mes_siguiente': 'Mes siguiente',
+        'cita_tienda_horario': 'Lunes a Sábado • 8:00 a.m. – 6:00 p.m.',
+        'cita_login_req': 'Inicia sesión para confirmar y pagar tu cita.',
+        'cita_comp_fecha_cita': 'Fecha agendada',
     },
     'en': {
         # Public navigation
@@ -520,6 +580,12 @@ TRADUCCIONES = {
         'nav_registrarse': 'Sign Up',
         'nav_ingresar': 'Sign In',
         'nav_menu_abrir': 'Toggle menu',
+        'nav_mas': 'More',
+        'nav_empresa_desc': 'Our story & technical lab',
+        'nav_contacto_desc': 'Support & physical store',
+        'nav_preferencias': 'Preferences',
+        'nav_tema_lbl': 'Appearance',
+        'nav_cuenta_lbl': 'My Account',
         'site_title_default': 'NovaTech — Technology & Specialized Support',
 
         # Dashboard navigation
@@ -1006,6 +1072,58 @@ TRADUCCIONES = {
         'lbl_referencia_pago': 'NovaPay Reference',
         'pago_est_aprobado': 'Approved',
         'pago_est_pendiente': 'Pending verif.',
+
+        # Technical Service Appointment Scheduling (Steps 11-12)
+        'cita_cli_titulo': 'My Technical Appointments',
+        'cita_cli_sub': 'Scheduled services at your home or our physical store.',
+        'cita_cli_vacio': 'You do not have any scheduled appointments yet.',
+        'cita_agenda_titulo': 'Technical Appointment Schedule',
+        'cita_agenda_sub': 'Cancelling an appointment automatically frees that date on the calendar.',
+        'cita_agenda_vacio': 'No service appointments recorded yet.',
+        'cita_col_codigo': 'Code',
+        'cita_col_servicio': 'Service',
+        'cita_col_fecha': 'Date',
+        'cita_col_modalidad': 'Mode / Location',
+        'cita_col_estado': 'Status',
+        'cita_mod_domicilio': 'Home visit',
+        'cita_mod_tienda': 'Physical store',
+        'cita_est_pendiente': 'Pending',
+        'cita_est_confirmada': 'Confirmed',
+        'cita_est_completada': 'Completed',
+        'cita_est_cancelada': 'Cancelled',
+        'cita_modal_titulo': 'Schedule Technical Service',
+        'cita_modal_sub': 'Fill in your details, choose service mode, and pick an available day.',
+        'cita_lbl_nombre': 'Full name',
+        'cita_lbl_correo': 'Email address',
+        'cita_lbl_telefono': 'Contact phone',
+        'cita_lbl_modalidad': 'How would you like to receive the service?',
+        'cita_lbl_domicilio_desc': 'A technician visits your address',
+        'cita_lbl_tienda_desc': 'Calle 50 # 45-20, Medellin',
+        'cita_lbl_direccion': 'Home visit address',
+        'cita_ph_direccion': 'E.g. Calle 50 # 45-20, Apt 301',
+        'cita_lbl_calendario': 'Select an available day',
+        'cita_lbl_obs': 'Device notes (optional)',
+        'cita_ph_obs': 'E.g. Slow laptop, fan noise, or SSD upgrade...',
+        'cita_leg_disponible': 'Available',
+        'cita_leg_bloqueado': 'Booked / Blocked',
+        'cita_leg_seleccionado': 'Selected',
+        'cita_sin_fecha': 'Select an available day on the calendar.',
+        'cita_btn_confirmar': 'Confirm appointment',
+        'cita_btn_enviando': 'Scheduling appointment...',
+        'cita_ok_titulo': 'Technical Appointment Scheduled!',
+        'cita_ok_sub': 'We have reserved your exclusive date on the NovaTech calendar.',
+        'cita_ok_pago_nota': 'You can pay at the time of service at the store or at home.',
+        'cita_btn_mis_citas': 'View in My Dashboard',
+        'cita_btn_agendar': 'Schedule',
+        'cita_btn_agendar_modal': 'Schedule & pay service',
+        'cita_btn_continuar_pago': 'Continue to payment',
+        'cita_err_campos': 'Enter full name (2-80), valid email, phone (7-12 digits), and address for home visit.',
+        'cita_err_fecha': 'Select an available day on the calendar.',
+        'cita_mes_anterior': 'Previous month',
+        'cita_mes_siguiente': 'Next month',
+        'cita_tienda_horario': 'Monday to Saturday • 8:00 AM – 6:00 PM',
+        'cita_login_req': 'Sign in to confirm and pay for your appointment.',
+        'cita_comp_fecha_cita': 'Scheduled date',
     },
 }
 
@@ -1063,6 +1181,20 @@ CLAVES_JS = (
     'np_esc_pendiente',
     'np_comp_copiar',
     'np_comp_copiado',
+    'cita_sin_fecha',
+    'cita_btn_confirmar',
+    'cita_btn_enviando',
+    'cita_mod_domicilio',
+    'cita_mod_tienda',
+    'cita_btn_agendar_modal',
+    'cita_err_campos',
+    'cita_err_fecha',
+    'cita_leg_disponible',
+    'cita_leg_bloqueado',
+    'cita_leg_seleccionado',
+    'cita_comp_fecha_cita',
+    'cita_btn_mis_citas',
+    'np_btn_mis_pedidos',
 )
 
 
@@ -1092,3 +1224,97 @@ def obtener_traducciones_js(idioma):
     """Retorna el subconjunto de traducciones requeridas en JavaScript."""
     diccionario = obtener_traducciones(idioma)
     return {clave: diccionario.get(clave, '') for clave in CLAVES_JS}
+
+
+TRADUCCIONES_CATALOGO_EN = {
+    # Categorías
+    'Componentes': 'Components',
+    'Unidades SSD NVMe, memorias RAM, fuentes y tarjetas gráficas.': (
+        'NVMe SSD drives, RAM modules, power supplies, and graphics cards.'
+    ),
+    'Laptops': 'Laptops',
+    'Portátiles empresariales, ultrabooks y equipos para desarrollo.': (
+        'Business laptops, ultrabooks, and developer workstations.'
+    ),
+    'Monitores': 'Monitors',
+    'Pantallas IPS, QHD y 4K para productividad y diseño.': (
+        'IPS, QHD, and 4K displays for productivity and design.'
+    ),
+    'Periféricos': 'Peripherals',
+    'Teclados mecánicos, mouse ergonómicos, diademas y webcams.': (
+        'Mechanical keyboards, ergonomic mice, headsets, and webcams.'
+    ),
+    'Redes y Conectividad': 'Networking & Connectivity',
+    'Routers Wi-Fi 6, switches gigabit y cableado estructurado.': (
+        'Wi-Fi 6 routers, gigabit switches, and structured cabling.'
+    ),
+
+    # Productos
+    'Monitor IPS 27" QHD 144Hz': '27" QHD 144Hz IPS Monitor',
+    'Resolución 2560x1440, bordes ultrafinos, entrada HDMI/DisplayPort y filtro azul.': (
+        '2560x1440 resolution, ultra-thin bezels, HDMI/DisplayPort input, and blue light filter.'
+    ),
+    'SSD NVMe PCIe 4.0 1 TB': '1 TB PCIe 4.0 NVMe SSD',
+    'Unidad de estado sólido M.2 con lectura de hasta 5000 MB/s para alto rendimiento.': (
+        'M.2 solid-state drive with up to 5000 MB/s read speeds for high performance.'
+    ),
+    'Mouse Inalámbrico ErgoPro': 'ErgoPro Wireless Mouse',
+    'Sensor óptico de 4000 DPI, conexión dual Bluetooth y receptor USB 2.4 GHz.': (
+        '4000 DPI optical sensor, dual Bluetooth and 2.4 GHz USB receiver connectivity.'
+    ),
+    'Teclado Mecánico NovaKey RGB': 'NovaKey RGB Mechanical Keyboard',
+    'Teclado mecánico TKL con switches táctiles silenciosos y retroiluminación LED.': (
+        'TKL mechanical keyboard with silent tactile switches and customizable LED backlighting.'
+    ),
+    'Ultrabook ZenWork 15 Ryzen 7': 'ZenWork 15 Ryzen 7 Ultrabook',
+    'Equipo ligero en aluminio con Ryzen 7, 16 GB RAM y 1 TB SSD NVMe.': (
+        'Lightweight aluminum laptop powered by Ryzen 7, 16 GB RAM, and 1 TB NVMe SSD.'
+    ),
+    'Laptop NovaBook Pro 14"': 'NovaBook Pro 14" Laptop',
+    'Procesador Intel Core i7, 16 GB RAM DDR5, SSD NVMe 512 GB y pantalla FHD IPS.': (
+        'Intel Core i7 processor, 16 GB DDR5 RAM, 512 GB NVMe SSD, and FHD IPS display.'
+    ),
+
+    # Servicios
+    'Configuración de Red Wi-Fi Empresarial': 'Enterprise Wi-Fi Network Setup',
+    'Instalación de router o access point, segmentación segura y optimización de cobertura.': (
+        'Router or access point installation, secure network segmentation, and coverage optimization.'
+    ),
+    'Actualización SSD + Clonación de Datos': 'SSD Upgrade + Data Cloning',
+    'Instalación física de unidad SSD o memoria RAM y migración exacta del sistema sin pérdida.': (
+        'Physical SSD or RAM installation with exact, lossless operating system and data migration.'
+    ),
+    'Formateo y Optimización de Sistema': 'OS Formatting & System Optimization',
+    'Instalación limpia de sistema operativo, respaldo de datos, drivers oficiales y suite básica.': (
+        'Clean operating system install, full data backup, official drivers, and essential software suite.'
+    ),
+    'Mantenimiento Preventivo Completo': 'Complete Preventive Maintenance',
+    'Limpieza interna ultrasónica, cambio de pasta térmica de alto rendimiento y diagnóstico.': (
+        'Ultrasonic internal cleaning, high-performance thermal paste replacement, and diagnostics.'
+    ),
+}
+
+_RE_DURACION_EN = (
+    (re.compile(r'\bhoras\b', re.IGNORECASE), 'hours'),
+    (re.compile(r'\bhora\b', re.IGNORECASE), 'hour'),
+    (re.compile(r'\bminutos\b', re.IGNORECASE), 'minutes'),
+    (re.compile(r'\bminuto\b', re.IGNORECASE), 'minute'),
+    (re.compile(r'\bdías\b', re.IGNORECASE), 'days'),
+    (re.compile(r'\bdía\b', re.IGNORECASE), 'day'),
+    (re.compile(r'\bsemanas\b', re.IGNORECASE), 'weeks'),
+    (re.compile(r'\bsemana\b', re.IGNORECASE), 'week'),
+)
+
+
+def traducir_catalogo(texto, idioma=IDIOMA_DEFECTO):
+    """Traduce nombres, descripciones, categorías y duraciones del catálogo al inglés."""
+    if not texto or idioma != 'en':
+        return texto
+    texto_str = str(texto)
+    clave = texto_str.strip()
+    if clave in TRADUCCIONES_CATALOGO_EN:
+        return TRADUCCIONES_CATALOGO_EN[clave]
+    resultado = texto_str
+    for patron, reemplazo in _RE_DURACION_EN:
+        resultado = patron.sub(reemplazo, resultado)
+    return resultado

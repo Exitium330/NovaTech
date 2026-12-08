@@ -68,29 +68,20 @@
         class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
-                <!-- Logotipo SVG Oficial NovaTech -->
-                <a href="{% url 'core:inicio' %}" class="flex items-center gap-2.5 group">
-                    <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"
-                        class="transition-transform duration-200 group-hover:scale-105">
-                        <rect width="40" height="40" rx="10" fill="#2563EB" />
-                        <path d="M11 28V12L21 24V12" stroke="white" stroke-width="3.2" stroke-linecap="round"
-                            stroke-linejoin="round" />
-                        <path d="M25 14H31M28 14V28" stroke="#06B6D4" stroke-width="3.2" stroke-linecap="round" />
-                    </svg>
+                <!-- Logotipo Oficial NovaTech -->
+                <a href="{% url 'core:inicio' %}" class="flex items-center gap-2.5 group shrink-0">
+                    <img src="{% static 'img/logo_novatech.png' %}" alt="NovaTech"
+                        class="w-9 h-9 rounded-xl object-cover shadow-sm ring-1 ring-blue-500/25 transition-transform duration-200 group-hover:scale-105">
                     <span class="font-display text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                         Nova<span class="text-cyan-500">Tech</span>
                     </span>
                 </a>
 
-                <!-- Enlaces Desktop -->
+                <!-- Enlaces Desktop Descongestionados + Menú Desplegable -->
                 <nav id="nt-primary-nav" class="hidden lg:flex items-center gap-1">
                     <a href="{% url 'core:inicio' %}"
                         class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if request.path == '/' %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">
                         {{ t.nav_inicio }}
-                    </a>
-                    <a href="{% url 'core:nosotros' %}"
-                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/nosotros/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">
-                        {{ t.nav_nosotros }}
                     </a>
                     <a href="{% url 'core:productos' %}"
                         class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/productos/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">
@@ -100,35 +91,42 @@
                         class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/servicios/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">
                         {{ t.nav_servicios }}
                     </a>
-                    <a href="{% url 'core:contacto' %}"
-                        class="px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/contacto/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">
-                        {{ t.nav_contacto }}
-                    </a>
+
+                    <!-- Desplegable Empresa / Contacto -->
+                    <div class="relative" data-nt-dropdown>
+                        <button type="button" data-nt-dropdown-toggle aria-expanded="false" aria-haspopup="true"
+                            class="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors {% if '/nosotros/' in request.path or '/contacto/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400 font-semibold{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800{% endif %}">
+                            <span>{{ t.nav_mas }}</span>
+                            <i data-lucide="chevron-down" data-nt-dropdown-chevron class="w-4 h-4 transition-transform duration-200"></i>
+                        </button>
+                        <div data-nt-dropdown-menu
+                            class="hidden absolute left-0 mt-2 w-64 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl shadow-slate-900/10 dark:shadow-black/50 p-2 z-50">
+                            <a href="{% url 'core:nosotros' %}"
+                                class="flex items-start gap-3 px-3 py-2.5 rounded-xl transition-colors {% if '/nosotros/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400{% else %}text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800{% endif %}">
+                                <span class="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-cyan-400 shrink-0">
+                                    <i data-lucide="building-2" class="w-4 h-4"></i>
+                                </span>
+                                <span class="min-w-0">
+                                    <span class="block text-sm font-semibold leading-tight">{{ t.nav_nosotros }}</span>
+                                    <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{{ t.nav_empresa_desc }}</span>
+                                </span>
+                            </a>
+                            <a href="{% url 'core:contacto' %}"
+                                class="flex items-start gap-3 px-3 py-2.5 rounded-xl transition-colors {% if '/contacto/' in request.path %}bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-400{% else %}text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800{% endif %}">
+                                <span class="p-1.5 rounded-lg bg-cyan-50 dark:bg-cyan-950 text-cyan-600 dark:text-cyan-400 shrink-0">
+                                    <i data-lucide="mail" class="w-4 h-4"></i>
+                                </span>
+                                <span class="min-w-0">
+                                    <span class="block text-sm font-semibold leading-tight">{{ t.nav_contacto }}</span>
+                                    <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{{ t.nav_contacto_desc }}</span>
+                                </span>
+                            </a>
+                        </div>
+                    </div>
                 </nav>
 
-                <!-- Acciones Desktop -->
+                <!-- Acciones Esenciales Desktop -->
                 <div class="flex items-center gap-2">
-                    <!-- Selector ES | EN -->
-                    <div class="hidden sm:inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5 text-xs font-semibold"
-                        role="group" aria-label="{{ t.lang_selector_label }}">
-                        <a href="{% url 'core:cambiar_idioma' %}?idioma=es" data-no-pjax data-lang-switch="es"
-                            class="px-2 py-1 rounded-lg transition-colors {% if idioma == 'es' %}bg-blue-600 text-white shadow-xs{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white{% endif %}">
-                            ES
-                        </a>
-                        <a href="{% url 'core:cambiar_idioma' %}?idioma=en" data-no-pjax data-lang-switch="en"
-                            class="px-2 py-1 rounded-lg transition-colors {% if idioma == 'en' %}bg-blue-600 text-white shadow-xs{% else %}text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white{% endif %}">
-                            EN
-                        </a>
-                    </div>
-
-                    <!-- Interruptor Modo Oscuro / Claro -->
-                    <button type="button" data-theme-toggle
-                        class="inline-flex items-center justify-center p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-100 dark:hover:bg-slate-700 shadow-sm transition-colors"
-                        aria-label="{{ t.theme_toggle_dark }}" aria-pressed="false">
-                        <span class="dark:hidden inline-flex"><i data-lucide="moon" class="w-4 h-4"></i></span>
-                        <span class="hidden dark:inline-flex"><i data-lucide="sun" class="w-4 h-4"></i></span>
-                    </button>
-
                     <button type="button" id="btn-abrir-carrito"
                         class="relative inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-blue-300 dark:hover:border-cyan-500 hover:text-blue-600 dark:hover:text-cyan-400 text-sm font-medium shadow-sm transition-all"
                         title="{{ t.nav_carrito_title }}">
@@ -138,41 +136,107 @@
                             class="font-mono-kpi inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold text-white bg-blue-600 rounded-full">0</span>
                     </button>
 
+                    <!-- Menú Desplegable de Cuenta y Preferencias (Desktop) -->
                     <div class="hidden lg:flex items-center gap-2">
                         {% if request.user.is_authenticated %}
-                        <a href="{% if request.user.rol == 'admin' %}{% url 'ventas:dashboard_admin' %}{% elif request.user.rol == 'empleado' %}{% url 'ventas:dashboard_empleado' %}{% else %}{% url 'ventas:dashboard_cliente' %}{% endif %}"
-                            data-no-pjax
-                            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all">
-                            <span
-                                class="w-6 h-6 aspect-square rounded-full overflow-hidden shrink-0 bg-white/20 flex items-center justify-center border border-white/30">
-                                {% if request.user.avatar %}
-                                <img src="{{ request.user.avatar.url }}"
-                                    alt="{{ request.user.get_full_name|default:request.user.username }}"
-                                    class="w-full h-full object-cover object-center">
-                                {% else %}
-                                <span class="font-display text-[10px] font-bold text-white">
-                                    {{ request.user.iniciales }}
+                        <div class="relative" data-nt-dropdown>
+                            <button type="button" data-nt-dropdown-toggle aria-expanded="false" aria-haspopup="true"
+                                class="inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-400 dark:hover:border-cyan-400 text-slate-800 dark:text-slate-100 text-sm font-semibold shadow-sm transition-all">
+                                <span class="w-7 h-7 aspect-square rounded-full overflow-hidden shrink-0 bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center border border-white/20">
+                                    {% if request.user.avatar %}
+                                    <img src="{{ request.user.avatar.url }}" alt="{{ request.user.get_full_name|default:request.user.username }}" class="w-full h-full object-cover object-center">
+                                    {% else %}
+                                    <span class="font-display text-[11px] font-bold text-white">{{ request.user.iniciales }}</span>
+                                    {% endif %}
                                 </span>
-                                {% endif %}
-                            </span>
-                            {{ t.nav_mi_panel }}
-                        </a>
-                        <form method="post" action="{% url 'usuarios:logout' %}" class="inline">
-                            {% csrf_token %}
-                            <button type="submit"
-                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-sm font-semibold transition-colors">
-                                <i data-lucide="log-out" class="w-4 h-4"></i> {{ t.nav_salir }}
+                                <span class="max-w-[110px] truncate">{{ request.user.first_name|default:request.user.username }}</span>
+                                <i data-lucide="chevron-down" data-nt-dropdown-chevron class="w-4 h-4 text-slate-400 transition-transform duration-200"></i>
                             </button>
-                        </form>
+
+                            <div data-nt-dropdown-menu
+                                class="hidden absolute right-0 mt-2 w-64 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl shadow-slate-900/10 dark:shadow-black/50 p-2 z-50 space-y-1">
+                                <div class="px-3 py-2 border-b border-slate-100 dark:border-slate-800 mb-1">
+                                    <div class="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">{{ request.user.get_full_name|default:request.user.username }}</div>
+                                    <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">{{ request.user.email }}</div>
+                                </div>
+
+                                <a href="{% if request.user.rol == 'admin' %}{% url 'ventas:dashboard_admin' %}{% elif request.user.rol == 'empleado' %}{% url 'ventas:dashboard_empleado' %}{% else %}{% url 'ventas:dashboard_cliente' %}{% endif %}"
+                                    data-no-pjax
+                                    class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-blue-600 dark:text-cyan-400 hover:bg-blue-50 dark:hover:bg-blue-950/60 transition-colors">
+                                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                                    <span>{{ t.nav_mi_panel }}</span>
+                                </a>
+                                <a href="{% url 'usuarios:mi_perfil' %}" data-no-pjax
+                                    class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                                    <i data-lucide="user-circle" class="w-4 h-4"></i>
+                                    <span>{{ t.side_mi_perfil }}</span>
+                                </a>
+
+                                <div class="my-1 pt-1.5 border-t border-slate-100 dark:border-slate-800 px-3 py-1.5 flex items-center justify-between gap-2">
+                                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">{{ t.lang_selector_label }}</span>
+                                    <div class="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5 text-[11px] font-bold" role="group" aria-label="{{ t.lang_selector_label }}">
+                                        <a href="{% url 'core:cambiar_idioma' %}?idioma=es" data-no-pjax data-lang-switch="es" class="px-2 py-0.5 rounded-md transition-colors {% if idioma == 'es' %}bg-blue-600 text-white{% else %}text-slate-600 dark:text-slate-300{% endif %}">ES</a>
+                                        <a href="{% url 'core:cambiar_idioma' %}?idioma=en" data-no-pjax data-lang-switch="en" class="px-2 py-0.5 rounded-md transition-colors {% if idioma == 'en' %}bg-blue-600 text-white{% else %}text-slate-600 dark:text-slate-300{% endif %}">EN</a>
+                                    </div>
+                                </div>
+
+                                <div class="px-3 py-1.5 flex items-center justify-between gap-2">
+                                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">{{ t.nav_tema_lbl }}</span>
+                                    <button type="button" data-theme-toggle
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold transition-colors"
+                                        aria-label="{{ t.theme_toggle_dark }}" aria-pressed="false">
+                                        <span class="dark:hidden inline-flex items-center gap-1"><i data-lucide="moon" class="w-3.5 h-3.5"></i> {{ t.theme_dark }}</span>
+                                        <span class="hidden dark:inline-flex items-center gap-1"><i data-lucide="sun" class="w-3.5 h-3.5"></i> {{ t.theme_light }}</span>
+                                    </button>
+                                </div>
+
+                                <form method="post" action="{% url 'usuarios:logout' %}" class="pt-1 border-t border-slate-100 dark:border-slate-800">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                        class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors">
+                                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                                        <span>{{ t.auth_cerrar_sesion }}</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
                         {% else %}
-                        <a href="{% url 'usuarios:registro' %}" data-no-pjax
-                            class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-600 dark:hover:border-cyan-400 text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-cyan-400 text-sm font-semibold transition-colors">
-                            {{ t.nav_registrarse }}
-                        </a>
                         <a href="{% url 'usuarios:login' %}" data-no-pjax
                             class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shadow-blue-600/20 transition-all">
                             {{ t.nav_ingresar }}
                         </a>
+                        <div class="relative" data-nt-dropdown>
+                            <button type="button" data-nt-dropdown-toggle aria-expanded="false" aria-haspopup="true"
+                                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-400 dark:hover:border-cyan-400 text-slate-700 dark:text-slate-200 text-sm font-semibold shadow-sm transition-all"
+                                aria-label="{{ t.nav_preferencias }}">
+                                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                                <i data-lucide="chevron-down" data-nt-dropdown-chevron class="w-3.5 h-3.5 text-slate-400 transition-transform duration-200"></i>
+                            </button>
+                            <div data-nt-dropdown-menu
+                                class="hidden absolute right-0 mt-2 w-60 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl shadow-slate-900/10 dark:shadow-black/50 p-2 z-50 space-y-1">
+                                <a href="{% url 'usuarios:registro' %}" data-no-pjax
+                                    class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                                    <i data-lucide="user-plus" class="w-4 h-4 text-blue-600 dark:text-cyan-400"></i>
+                                    <span>{{ t.nav_registrarse }}</span>
+                                </a>
+                                <div class="my-1 pt-1.5 border-t border-slate-100 dark:border-slate-800 px-3 py-1.5 flex items-center justify-between gap-2">
+                                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">{{ t.lang_selector_label }}</span>
+                                    <div class="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5 text-[11px] font-bold" role="group" aria-label="{{ t.lang_selector_label }}">
+                                        <a href="{% url 'core:cambiar_idioma' %}?idioma=es" data-no-pjax data-lang-switch="es" class="px-2 py-0.5 rounded-md transition-colors {% if idioma == 'es' %}bg-blue-600 text-white{% else %}text-slate-600 dark:text-slate-300{% endif %}">ES</a>
+                                        <a href="{% url 'core:cambiar_idioma' %}?idioma=en" data-no-pjax data-lang-switch="en" class="px-2 py-0.5 rounded-md transition-colors {% if idioma == 'en' %}bg-blue-600 text-white{% else %}text-slate-600 dark:text-slate-300{% endif %}">EN</a>
+                                    </div>
+                                </div>
+                                <div class="px-3 py-1.5 flex items-center justify-between gap-2">
+                                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">{{ t.nav_tema_lbl }}</span>
+                                    <button type="button" data-theme-toggle
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold transition-colors"
+                                        aria-label="{{ t.theme_toggle_dark }}" aria-pressed="false">
+                                        <span class="dark:hidden inline-flex items-center gap-1"><i data-lucide="moon" class="w-3.5 h-3.5"></i> {{ t.theme_dark }}</span>
+                                        <span class="hidden dark:inline-flex items-center gap-1"><i data-lucide="sun" class="w-3.5 h-3.5"></i> {{ t.theme_light }}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                         {% endif %}
                     </div>
 
@@ -339,8 +403,7 @@
                     {% csrf_token %}
                     <div>
                         <label for="carrito-direccion"
-                            class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{{
-                            t.cart_direccion }} <span class="text-rose-500">*</span></label>
+                            class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{{ t.cart_direccion }} <span class="text-rose-500">*</span></label>
                         <input type="text"
                             class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 text-sm"
                             id="carrito-direccion" maxlength="150"
@@ -479,6 +542,168 @@
         </div>
     </div>
 
+    <!-- Modal Interactivo de Agendamiento de Servicio + Calendario (Paso 12) -->
+    <div id="modalAgendarServicio"
+        class="hidden fixed inset-0 z-[75] items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3 sm:p-6"
+        role="dialog" aria-modal="true" aria-labelledby="cita-modal-titulo"
+        data-autenticado="{{ request.user.is_authenticated|yesno:'true,false' }}"
+        data-login-url="{% url 'usuarios:login' %}"
+        data-api-disponibilidad="{% url 'ventas:api_citas_disponibilidad' %}"
+        data-api-agendar="{% url 'ventas:api_citas_agendar' %}"
+        data-dashboard-url="{% if request.user.is_authenticated %}{% if request.user.rol == 'admin' %}{% url 'ventas:dashboard_admin' %}{% elif request.user.rol == 'empleado' %}{% url 'ventas:dashboard_empleado' %}{% else %}{% url 'ventas:dashboard_cliente' %}{% endif %}{% endif %}"
+        data-usuario-nombre="{% if request.user.is_authenticated %}{{ request.user.get_full_name|default:request.user.username }}{% endif %}"
+        data-usuario-correo="{% if request.user.is_authenticated %}{{ request.user.email|default:'' }}{% endif %}"
+        data-usuario-telefono="{% if request.user.is_authenticated %}{{ request.user.telefono|default:'' }}{% endif %}"
+        data-usuario-direccion="{% if request.user.is_authenticated %}{{ request.user.direccion|default:'' }}{% endif %}">
+        <div class="nt-modal-panel-enter relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <!-- Cabecera Modal Citas -->
+            <div class="sticky top-0 z-10 flex items-center justify-between gap-3 px-6 py-4 bg-slate-900 text-white border-b border-slate-800">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-md shadow-blue-600/30 shrink-0">
+                        <i data-lucide="calendar-check-2" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h2 id="cita-modal-titulo" class="font-display text-base sm:text-lg font-extrabold tracking-tight truncate">{{ t.cita_modal_titulo }}</h2>
+                        <p class="text-xs text-slate-300 truncate">{{ t.cita_modal_sub }}</p>
+                    </div>
+                </div>
+                <button type="button" data-cita-close
+                    class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
+                    aria-label="{{ t.msg_cerrar }}">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="form-agendar-servicio" novalidate class="p-6">
+                {% csrf_token %}
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Columna Izquierda: Servicio + Datos del Cliente + Modalidad -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <span id="cita-servicio-duracion" class="inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-600 dark:text-cyan-400"></span>
+                                <h3 id="cita-servicio-nombre" class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100 truncate"></h3>
+                            </div>
+                            <span id="cita-servicio-precio" class="font-mono-kpi text-lg font-extrabold text-blue-600 dark:text-cyan-400 shrink-0"></span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="sm:col-span-2">
+                                <label for="cita-nombre" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{{ t.cita_lbl_nombre }} <span class="text-rose-500">*</span></label>
+                                <input type="text" id="cita-nombre" maxlength="80" class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                            </div>
+                            <div>
+                                <label for="cita-correo" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{{ t.cita_lbl_correo }} <span class="text-rose-500">*</span></label>
+                                <input type="email" id="cita-correo" maxlength="80" class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                            </div>
+                            <div>
+                                <label for="cita-telefono" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{{ t.cita_lbl_telefono }} <span class="text-rose-500">*</span></label>
+                                <input type="text" id="cita-telefono" inputmode="numeric" maxlength="12" class="nt-input font-mono-kpi w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                            </div>
+                        </div>
+
+                        <!-- Selector Modalidad: A Domicilio vs Punto Físico -->
+                        <div>
+                            <span class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">{{ t.cita_lbl_modalidad }}</span>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" data-cita-modalidad="domicilio"
+                                    class="p-3 rounded-2xl border text-left transition-all">
+                                    <div class="flex items-center gap-2 font-bold text-xs mb-0.5">
+                                        <i data-lucide="truck" class="w-4 h-4 shrink-0"></i>
+                                        <span>{{ t.cita_mod_domicilio }}</span>
+                                    </div>
+                                    <span class="block text-[11px] opacity-80">{{ t.cita_lbl_domicilio_desc }}</span>
+                                </button>
+                                <button type="button" data-cita-modalidad="tienda"
+                                    class="p-3 rounded-2xl border text-left transition-all">
+                                    <div class="flex items-center gap-2 font-bold text-xs mb-0.5">
+                                        <i data-lucide="store" class="w-4 h-4 shrink-0"></i>
+                                        <span>{{ t.cita_mod_tienda }}</span>
+                                    </div>
+                                    <span class="block text-[11px] opacity-80">{{ t.cita_lbl_tienda_desc }}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Dirección condicional -->
+                        <div id="cita-domicilio-box">
+                            <label for="cita-direccion" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{{ t.cita_lbl_direccion }} <span class="text-rose-500">*</span></label>
+                            <input type="text" id="cita-direccion" maxlength="160" placeholder="{{ t.cita_ph_direccion }}" class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                        </div>
+                        <div id="cita-tienda-box" class="hidden p-3.5 rounded-2xl bg-cyan-50 dark:bg-cyan-950/50 border border-cyan-200 dark:border-cyan-800 text-xs text-cyan-900 dark:text-cyan-200 space-y-1">
+                            <div class="font-bold flex items-center gap-1.5">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-cyan-600 dark:text-cyan-400"></i>
+                                <span id="cita-tienda-direccion">Punto físico NovaTech — Calle 50 # 45-20, Medellín</span>
+                            </div>
+                            <p class="text-[11px] opacity-85">{{ t.cita_tienda_horario }}</p>
+                        </div>
+
+                        <div>
+                            <label for="cita-observaciones" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{{ t.cita_lbl_obs }}</label>
+                            <textarea id="cita-observaciones" rows="2" maxlength="500" placeholder="{{ t.cita_ph_obs }}" class="nt-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Columna Derecha: Calendario Mensual Interactivo -->
+                    <div class="lg:col-span-6 flex flex-col">
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex-1 flex flex-col">
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">{{ t.cita_lbl_calendario }}</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" id="btn-cita-mes-prev" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-blue-500 transition-colors" aria-label="{{ t.cita_mes_anterior }}">
+                                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                    </button>
+                                    <span id="cita-cal-mes-titulo" class="font-display text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 min-w-[125px] text-center capitalize"></span>
+                                    <button type="button" id="btn-cita-mes-next" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-blue-500 transition-colors" aria-label="{{ t.cita_mes_siguiente }}">
+                                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Días de la semana -->
+                            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 dark:text-slate-500 pb-2">
+                                <span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span>
+                            </div>
+
+                            <!-- Celdas del mes -->
+                            <div id="cita-cal-grid" class="grid grid-cols-7 gap-1.5 flex-1 content-start"></div>
+
+                            <!-- Leyenda y Fecha Seleccionada -->
+                            <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2.5">
+                                <div class="flex items-center flex-wrap gap-3 text-[11px] text-slate-600 dark:text-slate-300">
+                                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> {{ t.cita_leg_disponible }}</span>
+                                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> {{ t.cita_leg_bloqueado }}</span>
+                                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> {{ t.cita_leg_seleccionado }}</span>
+                                </div>
+                                <div id="cita-fecha-resumen" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                                    <i data-lucide="calendar" class="w-4 h-4 text-blue-600 dark:text-cyan-400 shrink-0"></i>
+                                    <span id="cita-fecha-resumen-texto">{{ t.cita_sin_fecha }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerta inline de validación -->
+                <div id="cita-error" class="hidden mt-4 p-3.5 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-200 text-xs font-semibold flex items-start gap-2" role="alert">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                    <span id="cita-error-texto"></span>
+                </div>
+
+                <!-- Acciones del Formulario de Cita -->
+                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
+                    <button type="button" data-cita-close class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold transition-colors">
+                        {{ t.btn_cancelar }}
+                    </button>
+                    <button type="submit" id="btn-cita-continuar-pago" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-md shadow-blue-600/20 transition-all">
+                        <i data-lucide="credit-card" class="w-4 h-4"></i>
+                        <span>{{ t.cita_btn_continuar_pago }}</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Pasarela de Pago Gratuita de Prueba: NovaPay Sandbox (Paso 9) -->
     <div id="modalNovaPaySandbox"
         class="hidden fixed inset-0 z-[80] items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3 sm:p-6"
@@ -522,8 +747,7 @@
                             {{ t.np_resumen_titulo }}
                         </div>
                         <div class="text-xs text-slate-700 dark:text-slate-200 flex items-center gap-2 flex-wrap">
-                            <span class="font-semibold"><span id="novapay-resumen-items">0</span> {{ t.np_items_lbl
-                                }}</span>
+                            <span class="font-semibold"><span id="novapay-resumen-items">0</span> {{ t.np_items_lbl }}</span>
                             <span class="text-slate-400">•</span>
                             <span id="novapay-resumen-direccion" class="truncate max-w-xs"></span>
                         </div>
@@ -773,6 +997,22 @@
                     </button>
                 </div>
 
+                <!-- Bloque adicional cuando es Cita de Servicio Agendada (Paso 12) -->
+                <div id="novapay-comp-cita-box" class="hidden p-4 rounded-2xl bg-cyan-50 dark:bg-cyan-950/50 border border-cyan-200 dark:border-cyan-800 text-xs space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-semibold text-cyan-800 dark:text-cyan-300">{{ t.cita_col_codigo }}:</span>
+                        <span id="novapay-comp-cita-codigo" class="font-mono-kpi font-extrabold text-cyan-700 dark:text-cyan-300"></span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-semibold text-cyan-800 dark:text-cyan-300">{{ t.cita_comp_fecha_cita }}:</span>
+                        <span id="novapay-comp-cita-fecha" class="font-mono-kpi font-bold text-slate-900 dark:text-slate-100"></span>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-semibold text-cyan-800 dark:text-cyan-300">{{ t.cita_col_modalidad }}:</span>
+                        <span id="novapay-comp-cita-modalidad" class="font-semibold text-slate-800 dark:text-slate-200"></span>
+                    </div>
+                </div>
+
                 <!-- Datos de la Transacción -->
                 <div
                     class="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs">
@@ -848,12 +1088,8 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
                 <div>
                     <div class="flex items-center gap-2.5 mb-3">
-                        <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect width="40" height="40" rx="10" fill="#2563EB" />
-                            <path d="M11 28V12L21 24V12" stroke="white" stroke-width="3.2" stroke-linecap="round"
-                                stroke-linejoin="round" />
-                            <path d="M25 14H31M28 14V28" stroke="#06B6D4" stroke-width="3.2" stroke-linecap="round" />
-                        </svg>
+                        <img src="{% static 'img/logo_novatech.png' %}" alt="NovaTech"
+                            class="w-9 h-9 rounded-xl object-cover shadow-sm ring-1 ring-cyan-400/25">
                         <span class="font-display text-xl font-extrabold tracking-tight text-white">
                             Nova<span class="text-cyan-400">Tech</span>
                         </span>
@@ -899,10 +1135,11 @@
     </footer>
 
     {{ t_js|json_script:"nt-i18n-js" }}
-    <script src="{% static 'js/ui_novatech.js' %}?v=8.1"></script>
-    <script src="{% static 'js/novapay_sandbox.js' %}?v=9.0"></script>
+    <script src="{% static 'js/ui_novatech.js' %}?v=10.1"></script>
+    <script src="{% static 'js/novapay_sandbox.js' %}?v=12.0"></script>
+    <script src="{% static 'js/agendar_servicio.js' %}?v=12.0"></script>
     <script src="{% static 'js/carrito.js' %}?v=9.0"></script>
-    <script src="{% static 'js/catalogo_preview.js' %}?v=8.2"></script>
+    <script src="{% static 'js/catalogo_preview.js' %}?v=12.0"></script>
     {% block extra_js %}{% endblock %}
 </body>
 

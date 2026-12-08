@@ -58,6 +58,10 @@
             compDireccion: document.getElementById('novapay-comp-direccion'),
             compItems: document.getElementById('novapay-comp-items'),
             compTotal: document.getElementById('novapay-comp-total'),
+            compCitaBox: document.getElementById('novapay-comp-cita-box'),
+            compCitaCodigo: document.getElementById('novapay-comp-cita-codigo'),
+            compCitaFecha: document.getElementById('novapay-comp-cita-fecha'),
+            compCitaModalidad: document.getElementById('novapay-comp-cita-modalidad'),
             btnMisPedidos: document.getElementById('btn-novapay-mis-pedidos'),
             copiarTexto: document.getElementById('novapay-copiar-texto'),
         };
@@ -204,9 +208,20 @@
 
         if (els.compReferencia) els.compReferencia.textContent = estado.referenciaActual;
         if (els.copiarTexto) els.copiarTexto.textContent = tr('np_comp_copiar', 'Copiar');
-        if (els.compOrden) els.compOrden.textContent = `#${data.pedido_id}`;
+        if (els.compOrden) els.compOrden.textContent = data.codigo_cita ? data.codigo_cita : `#${data.pedido_id}`;
         if (els.compFecha) els.compFecha.textContent = data.fecha_hora || '';
         if (els.compMetodo) els.compMetodo.textContent = data.metodo_pago_label || '';
+
+        if (els.compCitaBox) {
+            if (data.codigo_cita) {
+                if (els.compCitaCodigo) els.compCitaCodigo.textContent = data.codigo_cita;
+                if (els.compCitaFecha) els.compCitaFecha.textContent = data.fecha_cita_fmt || data.fecha_cita || '';
+                if (els.compCitaModalidad) els.compCitaModalidad.textContent = data.modalidad_label || '';
+                els.compCitaBox.classList.remove('hidden');
+            } else {
+                els.compCitaBox.classList.add('hidden');
+            }
+        }
 
         if (els.compEstadoPago) {
             els.compEstadoPago.className = esPendiente
@@ -239,6 +254,12 @@
 
         if (els.btnMisPedidos && estado.contexto && estado.contexto.dashboardUrl) {
             els.btnMisPedidos.setAttribute('href', estado.contexto.dashboardUrl);
+            const spanLbl = els.btnMisPedidos.querySelector('span');
+            if (spanLbl) {
+                spanLbl.textContent = data.codigo_cita
+                    ? tr('cita_btn_mis_citas', 'Ver en Mi Panel')
+                    : tr('np_btn_mis_pedidos', 'Ir a Mis Pedidos');
+            }
         }
 
         els.vistaCheckout.classList.add('hidden');
@@ -310,14 +331,15 @@
         try {
             await new Promise((resolve) => setTimeout(resolve, 650));
 
-            const resp = await fetch(estado.contexto.apiCrearPedidoUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRFToken': estado.contexto.csrfToken || '',
-                },
-                body: JSON.stringify({
+            const esCita = estado.contexto.tipoFlujo === 'cita' && estado.contexto.citaPayload;
+            const targetUrl = esCita ? estado.contexto.apiCitasAgendarUrl : estado.contexto.apiCrearPedidoUrl;
+            const bodyPayload = esCita
+                ? {
+                    ...estado.contexto.citaPayload,
+                    metodo_pago: estado.metodo,
+                    escenario_pago: estado.escenario,
+                }
+                : {
                     direccion_entrega: estado.contexto.direccion,
                     observaciones: estado.contexto.observaciones || '',
                     metodo_pago: estado.metodo,
@@ -327,7 +349,16 @@
                         id: i.id,
                         cantidad: i.cantidad,
                     })),
-                }),
+                };
+
+            const resp = await fetch(targetUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRFToken': estado.contexto.csrfToken || '',
+                },
+                body: JSON.stringify(bodyPayload),
             });
 
             if (resp.status === 401 && estado.contexto.loginUrl) {

@@ -8,8 +8,12 @@
     <div class="max-w-2xl mx-auto">
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xl shadow-slate-900/5 dark:shadow-black/40 p-6 sm:p-10">
             <div class="text-center mb-8">
-                <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-cyan-400 mb-3">
-                    <i data-lucide="user-plus" class="w-6 h-6"></i>
+                <div class="inline-flex items-center gap-2.5 mb-3">
+                    <img src="{% static 'img/logo_novatech.png' %}" alt="NovaTech"
+                        class="w-10 h-10 rounded-xl object-cover shadow-sm ring-1 ring-blue-500/25">
+                    <span class="font-display text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                        Nova<span class="text-cyan-500">Tech</span>
+                    </span>
                 </div>
                 <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">{{ t.reg_heading }}</h1>
                 <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">{{ t.reg_sub }}</p>

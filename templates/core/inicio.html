@@ -1,33 +1,34 @@
 {% extends 'base_publica.html' %}
-{% load formato_moneda %}
+{% load static formato_moneda %}
 
 {% block title %}{{ t.site_title_default }}{% endblock %}
 
 {% block content %}
-<!-- Hero Slider Corporativo (Obsidiana #090D16 + Acentos Eléctricos) -->
-<section class="relative bg-[#090D16] text-white overflow-hidden" data-hero-slider>
-    <div class="absolute inset-0 pointer-events-none opacity-40" style="background: radial-gradient(circle at 80% 20%, rgba(37,99,235,0.45), transparent 45%), radial-gradient(circle at 15% 85%, rgba(6,182,212,0.35), transparent 40%);"></div>
-
+<!-- Hero Slider Publicitario Realista (10s por diapositiva) -->
+<section class="relative bg-[#090D16] text-white overflow-hidden" data-hero-slider data-interval="10000">
     <div class="relative overflow-hidden">
         <div class="flex transition-transform duration-700 ease-out" data-slider-track>
-            <!-- Slide 1 -->
-            <div class="w-full shrink-0" data-slider-item>
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-                    <div class="max-w-3xl">
-                        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-cyan-300 text-xs font-semibold tracking-wide uppercase mb-5">
+            <!-- Slide 1: Hardware Corporativo -->
+            <div class="relative w-full shrink-0 min-h-[460px] sm:min-h-[520px] flex items-center" data-slider-item>
+                <img src="{% static 'img/hero_hardware.jpg' %}" alt="{{ t.hero1_titulo }}" class="absolute inset-0 w-full h-full object-cover object-center select-none">
+                <div class="absolute inset-0 bg-gradient-to-r from-[#090D16] via-[#090D16]/85 to-[#090D16]/30"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-[#090D16]/85 via-transparent to-[#090D16]/30"></div>
+                <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-24 sm:pt-20 sm:pb-28">
+                    <div class="max-w-2xl">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-500/20 backdrop-blur-sm border border-blue-400/40 text-cyan-300 text-xs font-semibold tracking-wide uppercase mb-5">
                             <i data-lucide="cpu" class="w-3.5 h-3.5"></i> {{ t.hero1_badge }}
                         </span>
-                        <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-5">
+                        <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-5 drop-shadow-sm">
                             {{ t.hero1_titulo }}
                         </h1>
-                        <p class="text-slate-300 text-base sm:text-lg leading-relaxed mb-8 max-w-2xl">
+                        <p class="text-slate-200 text-base sm:text-lg leading-relaxed mb-8 max-w-xl">
                             {{ t.hero1_sub }}
                         </p>
                         <div class="flex flex-wrap gap-3">
-                            <a href="{% url 'core:productos' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-lg shadow-blue-600/30 transition-all">
+                            <a href="{% url 'core:productos' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-lg shadow-blue-600/35 transition-all">
                                 <i data-lucide="laptop" class="w-4 h-4"></i> {{ t.hero1_cta1 }}
                             </a>
-                            <a href="{% url 'core:servicios' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-slate-700 hover:border-cyan-400 bg-white/5 hover:bg-white/10 text-white font-semibold text-sm transition-all">
+                            <a href="{% url 'core:servicios' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-white/25 hover:border-cyan-400 bg-slate-900/60 backdrop-blur-sm hover:bg-slate-900/80 text-white font-semibold text-sm transition-all">
                                 <i data-lucide="wrench" class="w-4 h-4"></i> {{ t.hero1_cta2 }}
                             </a>
                         </div>
@@ -35,24 +36,27 @@
                 </div>
             </div>
 
-            <!-- Slide 2 -->
-            <div class="w-full shrink-0" data-slider-item>
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-                    <div class="max-w-3xl">
-                        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-semibold tracking-wide uppercase mb-5">
+            <!-- Slide 2: Laboratorio Técnico Especializado -->
+            <div class="relative w-full shrink-0 min-h-[460px] sm:min-h-[520px] flex items-center" data-slider-item>
+                <img src="{% static 'img/hero_laboratorio.jpg' %}" alt="{{ t.hero2_titulo }}" class="absolute inset-0 w-full h-full object-cover object-center select-none">
+                <div class="absolute inset-0 bg-gradient-to-r from-[#090D16] via-[#090D16]/85 to-[#090D16]/30"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-[#090D16]/85 via-transparent to-[#090D16]/30"></div>
+                <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-24 sm:pt-20 sm:pb-28">
+                    <div class="max-w-2xl">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/20 backdrop-blur-sm border border-cyan-400/40 text-cyan-300 text-xs font-semibold tracking-wide uppercase mb-5">
                             <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> {{ t.hero2_badge }}
                         </span>
-                        <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-5">
+                        <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-5 drop-shadow-sm">
                             {{ t.hero2_titulo }}
                         </h2>
-                        <p class="text-slate-300 text-base sm:text-lg leading-relaxed mb-8 max-w-2xl">
+                        <p class="text-slate-200 text-base sm:text-lg leading-relaxed mb-8 max-w-xl">
                             {{ t.hero2_sub }}
                         </p>
                         <div class="flex flex-wrap gap-3">
-                            <a href="{% url 'core:servicios' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/25 transition-all">
+                            <a href="{% url 'core:servicios' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/30 transition-all">
                                 <i data-lucide="wrench" class="w-4 h-4"></i> {{ t.hero2_cta1 }}
                             </a>
-                            <a href="{% url 'core:contacto' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-slate-700 hover:border-blue-400 bg-white/5 hover:bg-white/10 text-white font-semibold text-sm transition-all">
+                            <a href="{% url 'core:contacto' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-white/25 hover:border-blue-400 bg-slate-900/60 backdrop-blur-sm hover:bg-slate-900/80 text-white font-semibold text-sm transition-all">
                                 <i data-lucide="mail" class="w-4 h-4"></i> {{ t.hero2_cta2 }}
                             </a>
                         </div>
@@ -60,29 +64,32 @@
                 </div>
             </div>
 
-            <!-- Slide 3 -->
-            <div class="w-full shrink-0" data-slider-item>
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
-                    <div class="max-w-3xl">
-                        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold tracking-wide uppercase mb-5">
+            <!-- Slide 3: Experiencia Digital Empresarial -->
+            <div class="relative w-full shrink-0 min-h-[460px] sm:min-h-[520px] flex items-center" data-slider-item>
+                <img src="{% static 'img/hero_experiencia.jpg' %}" alt="{{ t.hero3_titulo }}" class="absolute inset-0 w-full h-full object-cover object-center select-none">
+                <div class="absolute inset-0 bg-gradient-to-r from-[#090D16] via-[#090D16]/85 to-[#090D16]/30"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-[#090D16]/85 via-transparent to-[#090D16]/30"></div>
+                <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-24 sm:pt-20 sm:pb-28">
+                    <div class="max-w-2xl">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/20 backdrop-blur-sm border border-emerald-400/40 text-emerald-300 text-xs font-semibold tracking-wide uppercase mb-5">
                             <i data-lucide="zap" class="w-3.5 h-3.5"></i> {{ t.hero3_badge }}
                         </span>
-                        <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-5">
+                        <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-5 drop-shadow-sm">
                             {{ t.hero3_titulo }}
                         </h2>
-                        <p class="text-slate-300 text-base sm:text-lg leading-relaxed mb-8 max-w-2xl">
+                        <p class="text-slate-200 text-base sm:text-lg leading-relaxed mb-8 max-w-xl">
                             {{ t.hero3_sub }}
                         </p>
                         <div class="flex flex-wrap gap-3">
                             {% if request.user.is_authenticated %}
-                                <a href="{% url 'core:productos' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-lg shadow-blue-600/30 transition-all">
+                                <a href="{% url 'core:productos' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-lg shadow-blue-600/35 transition-all">
                                     <i data-lucide="shopping-cart" class="w-4 h-4"></i> {{ t.hero3_cta_tienda }}
                                 </a>
                             {% else %}
-                                <a href="{% url 'usuarios:registro' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-lg shadow-blue-600/30 transition-all">
+                                <a href="{% url 'usuarios:registro' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-lg shadow-blue-600/35 transition-all">
                                     <i data-lucide="user-plus" class="w-4 h-4"></i> {{ t.hero3_cta_crear }}
                                 </a>
-                                <a href="{% url 'usuarios:login' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-slate-700 hover:border-cyan-400 bg-white/5 hover:bg-white/10 text-white font-semibold text-sm transition-all">
+                                <a href="{% url 'usuarios:login' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-white/25 hover:border-cyan-400 bg-slate-900/60 backdrop-blur-sm hover:bg-slate-900/80 text-white font-semibold text-sm transition-all">
                                     <i data-lucide="log-in" class="w-4 h-4"></i> {{ t.hero3_cta_login }}
                                 </a>
                             {% endif %}
@@ -93,20 +100,25 @@
         </div>
     </div>
 
-    <!-- Controles e Indicadores del Slider -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-            <button type="button" data-slider-dot="0" class="h-2 w-8 rounded-full bg-cyan-400 transition-all duration-300" aria-label="Slide 1"></button>
-            <button type="button" data-slider-dot="1" class="h-2 w-2.5 rounded-full bg-white/30 transition-all duration-300" aria-label="Slide 2"></button>
-            <button type="button" data-slider-dot="2" class="h-2 w-2.5 rounded-full bg-white/30 transition-all duration-300" aria-label="Slide 3"></button>
+    <!-- Controles, Indicadores y Barra de Progreso 10s -->
+    <div class="absolute bottom-0 inset-x-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-5 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <button type="button" data-slider-dot="0" class="h-2 w-8 rounded-full bg-cyan-400 transition-all duration-300" aria-label="Slide 1"></button>
+                <button type="button" data-slider-dot="1" class="h-2 w-2.5 rounded-full bg-white/30 transition-all duration-300" aria-label="Slide 2"></button>
+                <button type="button" data-slider-dot="2" class="h-2 w-2.5 rounded-full bg-white/30 transition-all duration-300" aria-label="Slide 3"></button>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" data-slider-prev class="p-2 rounded-xl border border-white/20 bg-slate-900/70 backdrop-blur-sm hover:bg-white/20 text-white transition-colors" aria-label="{{ t.slider_anterior }}">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-slider-next class="p-2 rounded-xl border border-white/20 bg-slate-900/70 backdrop-blur-sm hover:bg-white/20 text-white transition-colors" aria-label="{{ t.slider_siguiente }}">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            </div>
         </div>
-        <div class="flex items-center gap-2">
-            <button type="button" data-slider-prev class="p-2 rounded-xl border border-slate-700 bg-white/5 hover:bg-white/15 text-slate-200 transition-colors" aria-label="{{ t.slider_anterior }}">
-                <i data-lucide="chevron-left" class="w-4 h-4"></i>
-            </button>
-            <button type="button" data-slider-next class="p-2 rounded-xl border border-slate-700 bg-white/5 hover:bg-white/15 text-slate-200 transition-colors" aria-label="{{ t.slider_siguiente }}">
-                <i data-lucide="chevron-right" class="w-4 h-4"></i>
-            </button>
+        <div class="h-1 w-full bg-white/10">
+            <div data-slider-progress class="h-full w-0 bg-gradient-to-r from-blue-500 to-cyan-400"></div>
         </div>
     </div>
 </section>
@@ -168,29 +180,29 @@
                          data-detalle-card
                          data-tipo="producto"
                          data-id="{{ producto.id }}"
-                         data-nombre="{{ producto.nombre }}"
-                         data-categoria="{{ producto.categoria.nombre }}"
+                         data-nombre="{{ producto.nombre|tr_cat:idioma }}"
+                         data-categoria="{{ producto.categoria.nombre|tr_cat:idioma }}"
                          data-precio="{{ producto.precio }}"
                          data-precio-fmt="{{ producto.precio|cop }}"
                          data-stock="{{ producto.stock }}"
-                         data-descripcion="{{ producto.descripcion }}"
+                         data-descripcion="{{ producto.descripcion|tr_cat:idioma }}"
                          data-imagen="{% if producto.imagen %}{{ producto.imagen.url }}{% endif %}">
                     <div class="aspect-[16/10] bg-slate-100 dark:bg-slate-800 overflow-hidden relative">
                         {% if producto.imagen %}
-                            <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+                            <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre|tr_cat:idioma }}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
                         {% else %}
                             <div class="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600">
                                 <i data-lucide="laptop" class="w-12 h-12"></i>
                             </div>
                         {% endif %}
                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm text-slate-800 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 shadow-xs">
-                            {{ producto.categoria.nombre }}
+                            {{ producto.categoria.nombre|tr_cat:idioma }}
                         </span>
                     </div>
 
                     <div class="p-5 flex-1 flex flex-col">
-                        <h3 class="font-display font-bold text-slate-900 dark:text-slate-100 text-base leading-snug mb-2 group-hover:text-blue-600 dark:group-hover:text-cyan-400 transition-colors">{{ producto.nombre }}</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed flex-1 mb-4">{{ producto.descripcion|truncatechars:90 }}</p>
+                        <h3 class="font-display font-bold text-slate-900 dark:text-slate-100 text-base leading-snug mb-2 group-hover:text-blue-600 dark:group-hover:text-cyan-400 transition-colors">{{ producto.nombre|tr_cat:idioma }}</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed flex-1 mb-4">{{ producto.descripcion|tr_cat:idioma|truncatechars:90 }}</p>
 
                         <div class="flex items-center justify-between mb-4">
                             <span class="font-mono-kpi text-lg font-bold text-blue-600 dark:text-cyan-400">{{ producto.precio|cop }}</span>
@@ -216,7 +228,7 @@
                                     class="btn-agregar-carrito inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-sm shadow-blue-600/15 transition-all"
                                     data-tipo="producto"
                                     data-id="{{ producto.id }}"
-                                    data-nombre="{{ producto.nombre }}"
+                                    data-nombre="{{ producto.nombre|tr_cat:idioma }}"
                                     data-precio="{{ producto.precio }}"
                                     data-stock="{{ producto.stock }}"
                                     data-imagen="{% if producto.imagen %}{{ producto.imagen.url }}{% endif %}"
@@ -256,29 +268,29 @@
                          data-detalle-card
                          data-tipo="servicio"
                          data-id="{{ servicio.id }}"
-                         data-nombre="{{ servicio.nombre }}"
+                         data-nombre="{{ servicio.nombre|tr_cat:idioma }}"
                          data-categoria="{{ t.home_lab_tag }}"
                          data-precio="{{ servicio.tarifa }}"
                          data-precio-fmt="{{ servicio.tarifa|cop }}"
-                         data-duracion="{{ servicio.duracion_estimada }}"
-                         data-descripcion="{{ servicio.descripcion }}"
+                         data-duracion="{{ servicio.duracion_estimada|tr_cat:idioma }}"
+                         data-descripcion="{{ servicio.descripcion|tr_cat:idioma }}"
                          data-imagen="{% if servicio.imagen %}{{ servicio.imagen.url }}{% endif %}">
                     <div class="aspect-[16/10] bg-slate-100 dark:bg-slate-800 overflow-hidden relative">
                         {% if servicio.imagen %}
-                            <img src="{{ servicio.imagen.url }}" alt="{{ servicio.nombre }}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+                            <img src="{{ servicio.imagen.url }}" alt="{{ servicio.nombre|tr_cat:idioma }}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
                         {% else %}
                             <div class="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600">
                                 <i data-lucide="wrench" class="w-12 h-12"></i>
                             </div>
                         {% endif %}
                         <span class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#090D16]/85 text-cyan-300 backdrop-blur-sm">
-                            <i data-lucide="clock" class="w-3 h-3"></i> {{ servicio.duracion_estimada }}
+                            <i data-lucide="clock" class="w-3 h-3"></i> {{ servicio.duracion_estimada|tr_cat:idioma }}
                         </span>
                     </div>
 
                     <div class="p-5 flex-1 flex flex-col">
-                        <h3 class="font-display font-bold text-slate-900 dark:text-slate-100 text-base leading-snug mb-2 group-hover:text-blue-600 dark:group-hover:text-cyan-400 transition-colors">{{ servicio.nombre }}</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed flex-1 mb-4">{{ servicio.descripcion|truncatechars:90 }}</p>
+                        <h3 class="font-display font-bold text-slate-900 dark:text-slate-100 text-base leading-snug mb-2 group-hover:text-blue-600 dark:group-hover:text-cyan-400 transition-colors">{{ servicio.nombre|tr_cat:idioma }}</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed flex-1 mb-4">{{ servicio.descripcion|tr_cat:idioma|truncatechars:90 }}</p>
                         <div class="font-mono-kpi text-lg font-bold text-blue-600 dark:text-cyan-400 mb-4">{{ servicio.tarifa|cop }}</div>
                         <div class="grid grid-cols-2 gap-2">
                             <button type="button"
@@ -288,14 +300,16 @@
                                 {{ t.btn_ver_detalle }}
                             </button>
                             <button type="button"
-                                    class="btn-agregar-carrito inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-blue-600 dark:border-cyan-500 bg-white dark:bg-slate-900 hover:bg-blue-600 dark:hover:bg-cyan-500 text-blue-600 dark:text-cyan-400 hover:text-white dark:hover:text-slate-950 text-xs font-semibold transition-all"
-                                    data-tipo="servicio"
+                                    class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-blue-600 dark:border-cyan-500 bg-white dark:bg-slate-900 hover:bg-blue-600 dark:hover:bg-cyan-500 text-blue-600 dark:text-cyan-400 hover:text-white dark:hover:text-slate-950 text-xs font-semibold transition-all"
+                                    data-agendar-servicio
                                     data-id="{{ servicio.id }}"
-                                    data-nombre="{{ servicio.nombre }}"
+                                    data-nombre="{{ servicio.nombre|tr_cat:idioma }}"
                                     data-precio="{{ servicio.tarifa }}"
+                                    data-precio-fmt="{{ servicio.tarifa|cop }}"
+                                    data-duracion="{{ servicio.duracion_estimada|tr_cat:idioma }}"
                                     data-imagen="{% if servicio.imagen %}{{ servicio.imagen.url }}{% endif %}">
-                                <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
-                                {{ t.cart_servicio }}
+                                <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                                {{ t.cita_btn_agendar }}
                             </button>
                         </div>
                     </div>

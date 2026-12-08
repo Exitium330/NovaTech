@@ -9,9 +9,6 @@
 <div class="bg-gradient-to-r from-cyan-600 via-violet-600 to-indigo-600 text-white rounded-2xl p-6 mb-6 shadow-lg shadow-violet-600/15">
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-xs font-semibold mb-2">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> {{ t.rol_badge_cliente }}
-            </span>
             <h2 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight">{{ request.user.get_full_name|default:request.user.username }}</h2>
             <p class="text-xs sm:text-sm text-cyan-100 mt-1">{{ t.cli_banner_sub }}</p>
         </div>
@@ -200,6 +197,72 @@
                 </tbody>
             </table>
         </div>
+    </div>
+</div>
+
+<!-- Mis Citas Técnicas Agendadas -->
+<div class="mt-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+            <h2 class="font-display text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                <i data-lucide="calendar-check-2" class="w-4 h-4 text-cyan-600 dark:text-cyan-400"></i> {{ t.cita_cli_titulo }}
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ t.cita_cli_sub }}</p>
+        </div>
+        <a href="{% url 'core:servicios' %}" data-no-pjax class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cyan-200 dark:border-cyan-800 bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 text-xs font-semibold hover:bg-cyan-100 dark:hover:bg-cyan-900 transition-colors">
+            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> {{ t.side_solicitar_servicios }}
+        </a>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50/70 dark:bg-slate-800/70">
+                    <th class="py-3 px-3 rounded-tl-xl">{{ t.cita_col_codigo }}</th>
+                    <th class="py-3 px-3">{{ t.cita_col_servicio }}</th>
+                    <th class="py-3 px-3">{{ t.cita_col_fecha }}</th>
+                    <th class="py-3 px-3">{{ t.cita_col_modalidad }}</th>
+                    <th class="py-3 px-3 text-right rounded-tr-xl">{{ t.cita_col_estado }}</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                {% for cita in citas %}
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/60 transition-colors">
+                        <td class="py-3 px-3">
+                            <div class="font-mono-kpi font-bold text-cyan-600 dark:text-cyan-400 text-xs">{{ cita.codigo_cita }}</div>
+                            {% if cita.referencia_pago %}
+                                <div class="font-mono-kpi text-[10px] text-slate-400 mt-0.5">{{ cita.referencia_pago }}</div>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-3 font-semibold text-slate-900 dark:text-slate-100 text-xs">{{ cita.servicio.nombre }}</td>
+                        <td class="py-3 px-3 font-mono-kpi text-xs text-slate-700 dark:text-slate-300">{{ cita.fecha_cita|date:"d/m/Y" }}</td>
+                        <td class="py-3 px-3 text-xs text-slate-600 dark:text-slate-300">
+                            <span class="font-semibold block">{% if cita.modalidad == 'tienda' %}{{ t.cita_mod_tienda }}{% else %}{{ t.cita_mod_domicilio }}{% endif %}</span>
+                            <span class="text-[11px] text-slate-400">{{ cita.direccion|truncatechars:45 }}</span>
+                        </td>
+                        <td class="py-3 px-3 text-right space-y-1">
+                            {% if cita.estado == 'completada' %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">{{ t.cita_est_completada }}</span>
+                            {% elif cita.estado == 'confirmada' %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800">{{ t.cita_est_confirmada }}</span>
+                            {% elif cita.estado == 'cancelada' %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">{{ t.cita_est_cancelada }}</span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">{{ t.cita_est_pendiente }}</span>
+                            {% endif %}
+                            {% if cita.referencia_pago %}
+                                <div class="text-[10px] font-semibold {% if cita.estado_pago == 'pendiente_verificacion' %}text-amber-600 dark:text-amber-400{% else %}text-emerald-600 dark:text-emerald-400{% endif %}">
+                                    {{ cita.get_metodo_pago_display }} • {% if cita.estado_pago == 'pendiente_verificacion' %}{{ t.pago_est_pendiente }}{% else %}{{ t.pago_est_aprobado }}{% endif %}
+                                </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="py-6 text-center text-xs text-slate-500 dark:text-slate-400">{{ t.cita_cli_vacio }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 

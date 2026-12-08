@@ -2,15 +2,18 @@ import json
 import re
 import secrets
 from collections import defaultdict
+from datetime import date
 from decimal import Decimal
 
 from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.db import transaction
-from django.db.models import Count, Sum
+from django.db.models import Count, Q, Sum
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from catalogo.models import Producto, Servicio
 from core.i18n import obtener_idioma, traducir
@@ -18,7 +21,7 @@ from core.models import MensajeContacto
 from usuarios.decorators import rol_requerido
 from usuarios.models import Usuario
 
-from .models import DetallePedido, Pedido
+from .models import CitaServicio, DetallePedido, Pedido
 
 REGEX_TELEFONO = re.compile(r'^[0-9]{7,12}$')
 
@@ -35,6 +38,16 @@ def _generar_referencia_pago():
         if not Pedido.objects.filter(referencia_pago=candidato).exists():
             return candidato
     return f'NT-PAY-{anio}{secrets.token_hex(4).upper()}'
+
+
+def _generar_codigo_cita():
+    """Genera un código único de cita técnica (NT-CITA-YYYYXXXX)."""
+    anio = timezone.localtime().year
+    for _ in range(10):
+        candidato = f'NT-CITA-{anio}{secrets.token_hex(2).upper()}'
+        if not CitaServicio.objects.filter(codigo_cita=candidato).exists():
+            return candidato
+    return f'NT-CITA-{anio}{secrets.token_hex(4).upper()}'
 
 
 def _devolver_stock_pedido(pedido):
@@ -248,6 +261,7 @@ def dashboard_admin(request):
     ultimos_pedidos = Pedido.objects.select_related('cliente').prefetch_related('detalles')[:5]
     mensajes_recientes = MensajeContacto.objects.all()[:5]
     mensajes_no_leidos = MensajeContacto.objects.filter(leido=False).count()
+    citas_servicios = CitaServicio.objects.select_related('servicio', 'cliente').all()[:12]
 
     return render(
         request,
@@ -264,6 +278,8 @@ def dashboard_admin(request):
             'ultimos_pedidos': ultimos_pedidos,
             'mensajes_recientes': mensajes_recientes,
             'mensajes_no_leidos': mensajes_no_leidos,
+            'citas_servicios': citas_servicios,
+            'estados_cita': CitaServicio.ESTADO_CHOICES,
         },
     )
 
@@ -399,6 +415,7 @@ def dashboard_empleado(request):
     mensajes_no_leidos = MensajeContacto.objects.filter(leido=False).count()
 
     pedidos = Pedido.objects.select_related('cliente').prefetch_related('detalles').all()
+    citas_servicios = CitaServicio.objects.select_related('servicio', 'cliente').all()[:12]
     estados_empleado = [
         (Pedido.ESTADO_PENDIENTE, 'Pendiente'),
         (Pedido.ESTADO_EN_PROCESO, 'En proceso'),
@@ -418,6 +435,8 @@ def dashboard_empleado(request):
             'mensajes_no_leidos': mensajes_no_leidos,
             'pedidos': pedidos,
             'estados_empleado': estados_empleado,
+            'citas_servicios': citas_servicios,
+            'estados_cita': CitaServicio.ESTADO_CHOICES,
         },
     )
 
@@ -450,6 +469,13 @@ def dashboard_cliente(request):
         estado__in=[Pedido.ESTADO_PENDIENTE, Pedido.ESTADO_EN_PROCESO]
     ).count()
     ultimo_pedido = pedidos.first()
+    citas = (
+        CitaServicio.objects.filter(
+            Q(cliente=request.user) | Q(correo_cliente__iexact=request.user.email)
+        )
+        .select_related('servicio')
+        .order_by('-fecha_cita', '-created_at')
+    )
 
     return render(
         request,
@@ -460,6 +486,7 @@ def dashboard_cliente(request):
             'total_compras': total_compras,
             'total_gastado': total_gastado,
             'pedidos_activos': pedidos_activos,
+            'citas': citas,
         },
     )
 
@@ -485,3 +512,225 @@ def actualizar_perfil_cliente(request):
 
     messages.success(request, 'Tus datos de contacto se actualizaron correctamente.')
     return redirect('ventas:dashboard_cliente')
+
+
+@require_GET
+def api_citas_disponibilidad(request):
+    """Retorna los días bloqueados en el calendario de citas para un mes YYYY-MM."""
+    hoy_local = timezone.localdate()
+    mes_param = (request.GET.get('mes') or '').strip()
+
+    if mes_param:
+        match = re.match(r'^(\d{4})-(\d{2})$', mes_param)
+        if not match:
+            return JsonResponse({'ok': False, 'mensaje': 'Formato de mes inválido (use YYYY-MM).'}, status=400)
+        anio = int(match.group(1))
+        mes = int(match.group(2))
+        if not (2020 <= anio <= 2100 and 1 <= mes <= 12):
+            return JsonResponse({'ok': False, 'mensaje': 'Mes fuera de rango válido.'}, status=400)
+    else:
+        anio = hoy_local.year
+        mes = hoy_local.month
+
+    conteo_dias = (
+        CitaServicio.objects.filter(
+            fecha_cita__year=anio,
+            fecha_cita__month=mes,
+            estado__in=CitaServicio.ESTADOS_QUE_BLOQUEAN,
+        )
+        .values('fecha_cita')
+        .annotate(cantidad=Count('id'))
+    )
+    dias_bloqueados = sorted(
+        fila['fecha_cita'].isoformat()
+        for fila in conteo_dias
+        if fila['cantidad'] >= CitaServicio.CUPO_CITAS_POR_DIA
+    )
+
+    return JsonResponse(
+        {
+            'ok': True,
+            'mes': f'{anio:04d}-{mes:02d}',
+            'hoy': hoy_local.isoformat(),
+            'cupo_diario': CitaServicio.CUPO_CITAS_POR_DIA,
+            'dias_bloqueados': dias_bloqueados,
+            'direccion_tienda': CitaServicio.DIRECCION_TIENDA_FISICA,
+        }
+    )
+
+
+@require_POST
+def api_citas_agendar(request):
+    """Registra una cita técnica validando datos, modalidad y disponibilidad diaria atómica."""
+    try:
+        payload = json.loads(request.body.decode('utf-8') or '{}')
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({'ok': False, 'mensaje': 'Datos JSON inválidos.'}, status=400)
+
+    try:
+        servicio_id = int(payload.get('servicio_id'))
+    except (TypeError, ValueError):
+        return JsonResponse({'ok': False, 'mensaje': 'Servicio seleccionado no válido.'}, status=400)
+
+    servicio = Servicio.objects.filter(pk=servicio_id, is_active=True).first()
+    if servicio is None:
+        return JsonResponse({'ok': False, 'mensaje': 'El servicio seleccionado ya no está disponible.'}, status=404)
+
+    nombre_cliente = (payload.get('nombre_cliente') or '').strip()
+    correo_cliente = (payload.get('correo_cliente') or '').strip()
+    telefono_cliente = (payload.get('telefono_cliente') or '').strip()
+    modalidad = (payload.get('modalidad') or '').strip()
+    direccion_raw = (payload.get('direccion') or '').strip()
+    fecha_raw = (payload.get('fecha_cita') or '').strip()
+    observaciones = (payload.get('observaciones') or '').strip()
+    metodo_pago = (payload.get('metodo_pago') or Pedido.METODO_TARJETA).strip()
+    escenario_pago = (payload.get('escenario_pago') or Pedido.PAGO_APROBADO).strip()
+
+    metodos_validos = {Pedido.METODO_TARJETA, Pedido.METODO_PSE, Pedido.METODO_NEQUI}
+    escenarios_validos = {Pedido.PAGO_APROBADO, Pedido.PAGO_PENDIENTE, 'rechazado'}
+    if metodo_pago not in metodos_validos:
+        return JsonResponse({'ok': False, 'mensaje': 'Método de pago no válido.'}, status=400)
+    if escenario_pago not in escenarios_validos:
+        return JsonResponse({'ok': False, 'mensaje': 'Escenario de pago no válido.'}, status=400)
+
+    if not (2 <= len(nombre_cliente) <= 80):
+        return JsonResponse({'ok': False, 'mensaje': 'El nombre completo debe tener entre 2 y 80 caracteres.'}, status=400)
+
+    if not (6 <= len(correo_cliente) <= 80):
+        return JsonResponse({'ok': False, 'mensaje': 'El correo debe tener entre 6 y 80 caracteres.'}, status=400)
+    try:
+        validate_email(correo_cliente)
+    except ValidationError:
+        return JsonResponse({'ok': False, 'mensaje': 'Ingresa un correo electrónico válido.'}, status=400)
+
+    if not REGEX_TELEFONO.match(telefono_cliente):
+        return JsonResponse({'ok': False, 'mensaje': 'El teléfono debe contener entre 7 y 12 dígitos.'}, status=400)
+
+    if modalidad not in (CitaServicio.MODALIDAD_DOMICILIO, CitaServicio.MODALIDAD_TIENDA):
+        return JsonResponse({'ok': False, 'mensaje': 'Modalidad de atención no válida.'}, status=400)
+
+    if modalidad == CitaServicio.MODALIDAD_DOMICILIO:
+        if not (5 <= len(direccion_raw) <= 160):
+            return JsonResponse(
+                {'ok': False, 'mensaje': 'Para servicio a domicilio ingresa una dirección válida (5 a 160 caracteres).'},
+                status=400,
+            )
+        direccion_final = direccion_raw
+    else:
+        direccion_final = CitaServicio.DIRECCION_TIENDA_FISICA
+
+    if len(observaciones) > 500:
+        return JsonResponse({'ok': False, 'mensaje': 'Las observaciones no pueden superar 500 caracteres.'}, status=400)
+
+    try:
+        fecha_cita = date.fromisoformat(fecha_raw)
+    except ValueError:
+        return JsonResponse({'ok': False, 'mensaje': 'Selecciona una fecha válida en el calendario (YYYY-MM-DD).'}, status=400)
+
+    hoy_local = timezone.localdate()
+    if fecha_cita < hoy_local:
+        return JsonResponse({'ok': False, 'mensaje': 'No es posible agendar citas en fechas pasadas.'}, status=400)
+
+    if escenario_pago == 'rechazado':
+        return JsonResponse(
+            {
+                'ok': False,
+                'codigo': 'NP-402',
+                'escenario': 'rechazado',
+                'mensaje': 'Pago rechazado por fondos insuficientes (NovaPay Sandbox).',
+            },
+            status=402,
+        )
+
+    try:
+        referencia_pago = _generar_referencia_pago()
+        with transaction.atomic():
+            citas_dia = (
+                CitaServicio.objects.select_for_update()
+                .filter(fecha_cita=fecha_cita, estado__in=CitaServicio.ESTADOS_QUE_BLOQUEAN)
+                .count()
+            )
+            if citas_dia >= CitaServicio.CUPO_CITAS_POR_DIA:
+                raise ErrorPedidoTransaccion(
+                    f'El día {fecha_cita.strftime("%d/%m/%Y")} ya tiene cita agendada y está bloqueado. Elige otra fecha.'
+                )
+
+            cita = CitaServicio.objects.create(
+                codigo_cita=_generar_codigo_cita(),
+                servicio=servicio,
+                cliente=request.user if request.user.is_authenticated else None,
+                nombre_cliente=nombre_cliente,
+                correo_cliente=correo_cliente,
+                telefono_cliente=telefono_cliente,
+                modalidad=modalidad,
+                direccion=direccion_final,
+                fecha_cita=fecha_cita,
+                observaciones=observaciones,
+                tarifa_snapshot=servicio.tarifa,
+                metodo_pago=metodo_pago,
+                estado_pago=escenario_pago,
+                referencia_pago=referencia_pago,
+                estado=CitaServicio.ESTADO_PENDIENTE,
+            )
+    except ErrorPedidoTransaccion as exc:
+        return JsonResponse(
+            {'ok': False, 'codigo': 'DIA_BLOQUEADO', 'mensaje': str(exc)},
+            status=409,
+        )
+
+    return JsonResponse(
+        {
+            'ok': True,
+            'cita_id': cita.id,
+            'codigo_cita': cita.codigo_cita,
+            'servicio_nombre': servicio.nombre,
+            'tarifa': str(cita.tarifa_snapshot),
+            'total': str(cita.tarifa_snapshot),
+            'fecha_cita': cita.fecha_cita.isoformat(),
+            'fecha_cita_fmt': cita.fecha_cita.strftime('%d/%m/%Y'),
+            'fecha_hora': timezone.localtime(cita.created_at).strftime('%d/%m/%Y %H:%M'),
+            'modalidad': cita.modalidad,
+            'modalidad_label': cita.get_modalidad_display(),
+            'direccion': cita.direccion,
+            'direccion_entrega': cita.direccion,
+            'referencia_pago': cita.referencia_pago,
+            'metodo_pago': cita.metodo_pago,
+            'metodo_pago_label': cita.get_metodo_pago_display(),
+            'estado_pago': cita.estado_pago,
+            'estado_pago_label': cita.get_estado_pago_display(),
+            'estado': cita.estado,
+            'estado_label': cita.get_estado_display(),
+            'mensaje': f'Cita {cita.codigo_cita} agendada para el {cita.fecha_cita.strftime("%d/%m/%Y")}.',
+        },
+        status=201,
+    )
+
+
+@rol_requerido(Usuario.ROL_ADMIN, Usuario.ROL_EMPLEADO)
+@require_POST
+def cambiar_estado_cita(request, pk):
+    """Permite a Admin o Empleado actualizar el estado de una cita (al cancelar, el día se libera)."""
+    ruta_retorno = (
+        'ventas:dashboard_admin'
+        if request.user.rol == Usuario.ROL_ADMIN
+        else 'ventas:dashboard_empleado'
+    )
+    nuevo_estado = (request.POST.get('estado') or '').strip()
+    estados_validos = {
+        CitaServicio.ESTADO_PENDIENTE,
+        CitaServicio.ESTADO_CONFIRMADA,
+        CitaServicio.ESTADO_COMPLETADA,
+        CitaServicio.ESTADO_CANCELADA,
+    }
+    if nuevo_estado not in estados_validos:
+        messages.error(request, 'Estado de cita no válido.')
+        return redirect(ruta_retorno)
+
+    cita = get_object_or_404(CitaServicio, pk=pk)
+    cita.estado = nuevo_estado
+    cita.save(update_fields=['estado'])
+    messages.success(
+        request,
+        f'Cita {cita.codigo_cita} actualizada a "{cita.get_estado_display()}".',
+    )
+    return redirect(ruta_retorno)

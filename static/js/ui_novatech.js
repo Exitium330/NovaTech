@@ -111,14 +111,28 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         document.querySelectorAll('[data-hero-slider]').forEach((slider) => {
+            if (slider.dataset.ntSliderInit === '1') return;
+            slider.dataset.ntSliderInit = '1';
+
             const track = slider.querySelector('[data-slider-track]');
             const slides = slider.querySelectorAll('[data-slider-item]');
             const dots = slider.querySelectorAll('[data-slider-dot]');
             const btnPrev = slider.querySelector('[data-slider-prev]');
             const btnNext = slider.querySelector('[data-slider-next]');
+            const progressEl = slider.querySelector('[data-slider-progress]');
             if (!track || slides.length === 0) return;
 
+            const intervaloMs = Math.max(1000, parseInt(slider.getAttribute('data-interval') || '10000', 10) || 10000);
             let indiceActual = 0;
+
+            function reiniciarProgreso() {
+                if (!progressEl) return;
+                progressEl.style.transition = 'none';
+                progressEl.style.width = '0%';
+                void progressEl.offsetWidth;
+                progressEl.style.transition = `width ${intervaloMs}ms linear`;
+                progressEl.style.width = '100%';
+            }
 
             function irASlide(idx) {
                 indiceActual = (idx + slides.length) % slides.length;
@@ -134,13 +148,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
             function iniciarAuto() {
                 detenerAuto();
-                sliderIntervaloActivo = setInterval(() => irASlide(indiceActual + 1), 6000);
+                reiniciarProgreso();
+                sliderIntervaloActivo = setInterval(() => {
+                    irASlide(indiceActual + 1);
+                    reiniciarProgreso();
+                }, intervaloMs);
             }
 
             function detenerAuto() {
                 if (sliderIntervaloActivo) {
                     clearInterval(sliderIntervaloActivo);
                     sliderIntervaloActivo = null;
+                }
+                if (progressEl) {
+                    progressEl.style.transition = 'none';
                 }
             }
 
@@ -329,6 +350,54 @@ document.addEventListener('DOMContentLoaded', () => {
             mobileMenu.classList.toggle('hidden');
         });
     }
+
+    // Menús desplegables de la barra superior (PJAX-safe)
+    function cerrarDropdowns(excluirEl = null) {
+        document.querySelectorAll('[data-nt-dropdown]').forEach((drop) => {
+            if (excluirEl && drop === excluirEl) return;
+            const menu = drop.querySelector('[data-nt-dropdown-menu]');
+            const btn = drop.querySelector('[data-nt-dropdown-toggle]');
+            const chevron = drop.querySelector('[data-nt-dropdown-chevron]');
+            if (menu) menu.classList.add('hidden');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+            if (chevron) chevron.classList.remove('rotate-180');
+        });
+    }
+
+    document.addEventListener('click', (event) => {
+        const toggleBtn = event.target.closest('[data-nt-dropdown-toggle]');
+        if (toggleBtn) {
+            event.preventDefault();
+            const drop = toggleBtn.closest('[data-nt-dropdown]');
+            const menu = drop ? drop.querySelector('[data-nt-dropdown-menu]') : null;
+            const chevron = drop ? drop.querySelector('[data-nt-dropdown-chevron]') : null;
+            if (!drop || !menu) return;
+            const seraAbierto = menu.classList.contains('hidden');
+            cerrarDropdowns(drop);
+            menu.classList.toggle('hidden', !seraAbierto);
+            toggleBtn.setAttribute('aria-expanded', seraAbierto ? 'true' : 'false');
+            if (chevron) chevron.classList.toggle('rotate-180', seraAbierto);
+            return;
+        }
+
+        const dentroMenu = event.target.closest('[data-nt-dropdown-menu]');
+        if (dentroMenu) {
+            if (event.target.closest('a[href]')) {
+                cerrarDropdowns();
+            }
+            return;
+        }
+
+        if (!event.target.closest('[data-nt-dropdown]')) {
+            cerrarDropdowns();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            cerrarDropdowns();
+        }
+    });
 
     // Drawer móvil del sidebar en dashboards
     const btnToggleSidebar = document.getElementById('btn-toggle-sidebar');
@@ -564,6 +633,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.addEventListener('nt:page-loaded', () => {
+        cerrarDropdowns();
         actualizarBotonesTema();
         inicializarToasts();
         inicializarHeroSlider();

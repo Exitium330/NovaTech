@@ -372,15 +372,25 @@ document.addEventListener('nt:page-loaded', initCatalogoUI);
             els.btnAccion.setAttribute('data-id', id);
             els.btnAccion.setAttribute('data-nombre', nombre);
             els.btnAccion.setAttribute('data-precio', precioRaw);
+            els.btnAccion.setAttribute('data-precio-fmt', precioFmt);
+            els.btnAccion.setAttribute('data-duracion', duracion);
             els.btnAccion.setAttribute('data-stock', tipo === 'producto' ? String(stock) : '1');
             els.btnAccion.setAttribute('data-imagen', imagen);
             els.btnAccion.disabled = tipo === 'producto' && stock <= 0;
+
+            if (tipo === 'servicio') {
+                els.btnAccion.classList.remove('btn-agregar-carrito');
+                els.btnAccion.setAttribute('data-agendar-servicio', 'true');
+            } else {
+                els.btnAccion.classList.add('btn-agregar-carrito');
+                els.btnAccion.removeAttribute('data-agendar-servicio');
+            }
         }
 
         if (els.btnAccionTexto) {
             els.btnAccionTexto.textContent = tipo === 'producto'
                 ? tr('agregar_carrito', 'Agregar al carrito')
-                : tr('solicitar_servicio', 'Solicitar servicio');
+                : tr('cita_btn_agendar_modal', 'Agendar y pagar servicio');
         }
 
         if (els.cantidadBox) {
@@ -463,7 +473,7 @@ document.addEventListener('nt:page-loaded', initCatalogoUI);
 
         const card = event.target.closest('[data-detalle-card]');
         if (card) {
-            if (event.target.closest('.btn-agregar-carrito') || event.target.closest('a')) {
+            if (event.target.closest('.btn-agregar-carrito') || event.target.closest('[data-agendar-servicio]') || event.target.closest('a')) {
                 return;
             }
             abrirModalDetalle(card);
